@@ -269,14 +269,42 @@ p { margin: 0 0 1em; }
   padding: clamp(4.5rem, 10vw, 7rem) 0 clamp(5.5rem, 10vw, 7rem);
   text-align: center;
   background-color: var(--bg);
-  /* Mountain photo, darkened at the top for the headline and faded into the page at the bottom. */
-  background-image:
-    linear-gradient(180deg, rgba(13, 12, 10, 0.88) 0%, rgba(13, 12, 10, 0.55) 38%, rgba(13, 12, 10, 0.25) 62%, rgba(13, 12, 10, 0.55) 84%, var(--bg) 100%),
-    url("img/hero-milkyway-soft.jpg");
-  background-size: cover;
-  background-position: center 62%;
 }
 
+/* The hero sky is built in layers so it can move: sky, stars, moon, shooting stars, mountains, shade. */
+.hero-scene { position: absolute; inset: 0; overflow: hidden; isolation: isolate; pointer-events: none; }
+.hero-layer { position: absolute; inset: 0; background-repeat: no-repeat; background-size: cover; background-position: center 62%; }
+.hero-sky { background-image: url("img/hero-sky.jpg"); }
+.hero-stars { background-image: url("img/hero-stars.jpg"); mix-blend-mode: screen; transform-origin: 50% 160%; }
+.motion .hero-stars { animation: skyDrift 150s ease-in-out infinite alternate; }
+@keyframes skyDrift {
+  from { transform: rotate(-1.4deg) scale(1.1); }
+  to { transform: rotate(1.4deg) scale(1.1); }
+}
+.hero-peaks { background-image: url("img/hero-peaks.webp"); }
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 12, 10, 0.88) 0%, rgba(13, 12, 10, 0.55) 38%, rgba(13, 12, 10, 0.25) 62%, rgba(13, 12, 10, 0.55) 84%, var(--bg) 100%);
+}
+/* Shooting stars stay in the sky: masked out wherever the mountains are. */
+.hero-shooting { -webkit-mask: url("img/hero-skymask.png") center 62% / cover no-repeat; mask: url("img/hero-skymask.png") center 62% / cover no-repeat; }
+.shoot {
+  position: absolute;
+  width: 220px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 246, 228, 0), rgba(255, 250, 238, 1));
+  filter: drop-shadow(0 0 6px rgba(255, 240, 210, 1)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.9));
+  transform-origin: right center;
+  opacity: 0;
+  animation: shoot 1.2s cubic-bezier(0.25, 0.6, 0.35, 1) forwards;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(0) scaleX(0.2); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--dist)) scaleX(1); }
+}
 .hero-moon {
   position: absolute;
   right: 9%;

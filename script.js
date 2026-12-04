@@ -119,6 +119,47 @@
     targets.forEach((el) => observer.observe(el));
   });
 
+  /* ---------- Hero: an occasional shooting star ---------- */
+  safely(() => {
+    const layer = $(".hero-shooting");
+    if (!motion || !layer) return;
+    const hero = $(".hero");
+    let visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(hero);
+    }
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const spawn = () => {
+      if (visible && !document.hidden) {
+        const s = document.createElement("span");
+        s.className = "shoot";
+        s.style.left = rand(25, 92).toFixed(1) + "%";
+        s.style.top = rand(4, 34).toFixed(1) + "%";
+        s.style.setProperty("--a", rand(148, 166).toFixed(1) + "deg");
+        s.style.setProperty("--dist", Math.round(rand(320, 560)) + "px");
+        s.addEventListener("animationend", () => s.remove());
+        layer.appendChild(s);
+      }
+      setTimeout(spawn, rand(8000, 15000));
+    };
+    setTimeout(spawn, 3500);
+  });
+
+  /* ---------- Hero: depth on scroll (sky moves slower than the mountains) ---------- */
+  safely(() => {
+    if (!motion) return;
+    const hero = $(".hero");
+    const far = $$(".hero-sky, .hero-stars, .hero-moon");
+    const near = $$(".hero-peaks, .hero-shooting");
+    if (!hero || !far.length) return;
+    scrollTasks.push((y) => {
+      const h = hero.offsetHeight;
+      if (y > h) return;
+      far.forEach((el) => { el.style.translate = "0 " + (y * 0.5).toFixed(1) + "px"; });
+      near.forEach((el) => { el.style.translate = "0 " + (y * 0.2).toFixed(1) + "px"; });
+    });
+  });
+
   /* ---------- Hero: content drifts away as you scroll ---------- */
   safely(() => {
     if (!motion) return;
