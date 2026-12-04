@@ -563,7 +563,15 @@ h1 em {
 .stack-layout { display: grid; grid-template-columns: 4fr 8fr; gap: 4rem; align-items: start; }
 .stack-head { position: sticky; top: 120px; }
 .stack-head h2 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.02; margin-bottom: 1.2rem; }
-.stack-head .section-lead { margin: 0; }
+.stack-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(3rem, 6.2vw, 5.8rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  color: var(--text);
+}
 .stack-cards { display: grid; gap: 7vh; padding-bottom: 6vh; }
 .stack-card {
   --card: #1a1814;
@@ -591,8 +599,8 @@ h1 em {
 .stack-card { background: var(--card); }
 .stack-copy { max-width: 34rem; }
 .stack-copy .project-meta { color: var(--soft); }
-.stack-copy h3 { margin: 0.2rem 0 0.6rem; font-size: clamp(2.2rem, 4.2vw, 3.6rem); font-weight: 500; line-height: 1; color: var(--ink); }
-.stack-copy > p:not(.project-meta) { color: var(--soft); margin-bottom: 0; }
+.stack-copy h3 { margin: 0 0 0.45rem; font-family: var(--sans); font-size: clamp(2rem, 3.8vw, 3.2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: var(--ink); }
+.stack-copy .stack-line { margin: 0 0 1.3rem; font-family: var(--sans); font-size: clamp(1.15rem, 2vw, 1.6rem); letter-spacing: -0.02em; line-height: 1.2; color: var(--soft); }
 .stack-copy .project-tags { margin: 1.1rem 0 1.3rem; color: var(--ink); }
 .stack-copy .project-tags li + li::before { color: var(--accent); }
 .stack-copy .link-arrow { color: var(--ink); border-color: var(--accent); }
@@ -977,8 +985,7 @@ h1 em {
   .stack-media { margin-bottom: -2rem; }
   .stack-media .frame-phone { width: 22%; }
   .stack-copy h3 { font-size: 2.1rem; }
-  .stack-copy > p:not(.project-meta) { font-size: 0.95rem; }
-  .stack-copy .project-tags { font-size: 0.8rem; margin: 0.9rem 0 1.1rem; }
+  .stack-copy .stack-line { font-size: 1.1rem; }
   .project, .project:nth-of-type(even) { grid-template-columns: 1fr; gap: 3.2rem; margin-top: 4.5rem; }
   .project:nth-of-type(even) .project-media { order: 0; }
   .project:nth-of-type(even) .frame-phone { left: auto; right: 4%; }
