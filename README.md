@@ -33,5 +33,5 @@ Then visit http://localhost:8000.
 ## Deploying
 
 It's a plain static site, so it works on GitHub Pages, Netlify, Vercel or Cloudflare Pages with no build step.
-- `img/hero-milkyway.jpg`: hero background (Unsplash photo, toned to match the ads, with an added Milky Way)
+- `img/hero-milkyway-soft.jpg`: hero background (Unsplash photo, toned to match the ads, with an added Milky Way)
 - `img/moon.png`: the moon over the hero background
