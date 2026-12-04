@@ -268,9 +268,18 @@ p { margin: 0 0 1em; }
   min-height: min(calc(100svh - 73px), 860px);
   padding: clamp(4.5rem, 10vw, 7rem) 0 clamp(5.5rem, 10vw, 7rem);
   text-align: center;
+  background-color: var(--bg);
+  /* Mountain photo, darkened at the top for the headline and faded into the page at the bottom. */
+  background-image:
+    linear-gradient(180deg, rgba(13, 12, 10, 0.88) 0%, rgba(13, 12, 10, 0.55) 38%, rgba(13, 12, 10, 0.25) 62%, rgba(13, 12, 10, 0.55) 84%, var(--bg) 100%),
+    url("img/hero-mountains.jpg");
+  background-size: cover;
+  background-position: center 62%;
 }
 
 .hero-inner { position: relative; }
+.hero .lead, .hero-price, .hero-points { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
+.hero .lead { color: #c9c2b5; }
 
 h1 .line {
   display: block;

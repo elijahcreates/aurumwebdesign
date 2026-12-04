@@ -33,3 +33,4 @@ Then visit http://localhost:8000.
 ## Deploying
 
 It's a plain static site, so it works on GitHub Pages, Netlify, Vercel or Cloudflare Pages with no build step.
+- `img/hero-mountains.jpg`: hero background (Unsplash photo, toned to match the ads)
