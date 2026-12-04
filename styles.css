@@ -918,9 +918,14 @@ h1 em {
   font-size: clamp(5.5rem, 25vw, 23rem);
   line-height: 1;
   letter-spacing: 0.02em;
-  color: #1f1c17;
   user-select: none;
   overflow: hidden;
+}
+.wordmark span {
+  background: linear-gradient(180deg, #f0d48c 0%, #d4a843 55%, #9c7425 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .motion .wordmark span {
   translate: 0 100%;
