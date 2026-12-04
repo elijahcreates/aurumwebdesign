@@ -145,6 +145,25 @@
     setTimeout(spawn, 3500);
   });
 
+  /* ---------- Work: covered cards shrink back as the next one slides over ---------- */
+  safely(() => {
+    if (!motion) return;
+    const cards = $$(".stack-card");
+    if (cards.length < 2) return;
+    scrollTasks.push(() => {
+      cards.forEach((card, i) => {
+        const next = cards[i + 1];
+        if (!next) return;
+        const a = card.getBoundingClientRect();
+        const b = next.getBoundingClientRect();
+        // 0 when the next card is a full card-height away, 1 when it has fully covered this one
+        const t = clamp(1 - (b.top - a.top) / a.height, 0, 1);
+        card.style.transform = `scale(${(1 - t * 0.06).toFixed(4)})`;
+        card.style.filter = `brightness(${(1 - t * 0.45).toFixed(3)})`;
+      });
+    });
+  });
+
   /* ---------- Hero: depth on scroll (sky moves slower than the mountains) ---------- */
   safely(() => {
     if (!motion) return;
