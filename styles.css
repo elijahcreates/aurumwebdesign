@@ -272,7 +272,7 @@ p { margin: 0 0 1em; }
   /* Mountain photo, darkened at the top for the headline and faded into the page at the bottom. */
   background-image:
     linear-gradient(180deg, rgba(13, 12, 10, 0.88) 0%, rgba(13, 12, 10, 0.55) 38%, rgba(13, 12, 10, 0.25) 62%, rgba(13, 12, 10, 0.55) 84%, var(--bg) 100%),
-    url("img/hero-mountains.jpg");
+    url("img/hero-milkyway.jpg");
   background-size: cover;
   background-position: center 62%;
 }
