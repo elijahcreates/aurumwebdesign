@@ -277,6 +277,17 @@ p { margin: 0 0 1em; }
   background-position: center 62%;
 }
 
+.hero-moon {
+  position: absolute;
+  right: 9%;
+  top: 6%;
+  width: clamp(150px, 15vw, 260px);
+  aspect-ratio: 1;
+  background: url("img/moon.png") center / contain no-repeat;
+  opacity: 0.95;
+  filter: brightness(0.78);
+  pointer-events: none;
+}
 .hero-inner { position: relative; }
 .hero .lead, .hero-price, .hero-points { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
 .hero .lead { color: #c9c2b5; }
@@ -894,6 +905,7 @@ h1 em {
 }
 
 @media (max-width: 760px) {
+  .hero-moon { right: -4%; top: -1%; width: 120px; }
   .container { padding: 0 16px; }
   .nav-toggle { display: block; }
   .nav-links {
