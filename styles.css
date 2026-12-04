@@ -304,7 +304,7 @@ h1 em {
   color: var(--muted);
 }
 .hero-price {
-  margin: -0.5rem 0 1.7rem;
+  margin: -0.5rem 0 3rem;
   font-family: var(--serif);
   font-size: clamp(1.4rem, 2.7vw, 1.85rem);
   font-weight: 500;
@@ -317,13 +317,6 @@ h1 em {
   font-variant-numeric: lining-nums;
   vertical-align: -0.1em;
   color: var(--gold-light);
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 3rem;
 }
 .hero-points {
   display: flex;
@@ -365,7 +358,6 @@ h1 em {
 .motion .hero .eyebrow,
 .motion .lead,
 .motion .hero-price,
-.motion .hero-actions,
 .motion .hero-points li,
 .motion .scroll-hint {
   opacity: 0;
@@ -374,7 +366,6 @@ h1 em {
 .motion .hero .eyebrow { animation-delay: var(--d); }
 .motion .lead { animation-delay: calc(var(--d) + 0.5s); }
 .motion .hero-price { animation-delay: calc(var(--d) + 0.58s); }
-.motion .hero-actions { animation-delay: calc(var(--d) + 0.65s); }
 .motion .hero-points li:nth-child(1) { animation-delay: calc(var(--d) + 0.8s); }
 .motion .hero-points li:nth-child(2) { animation-delay: calc(var(--d) + 0.9s); }
 .motion .hero-points li:nth-child(3) { animation-delay: calc(var(--d) + 1s); }
@@ -922,7 +913,6 @@ h1 em {
   .nav-links a:not(.btn)::after { display: none; }
   .nav-links .btn { margin-top: 1.2rem; width: 100%; }
   .logo-text span { display: none; }
-  .hero-actions .btn { width: 100%; }
   .hero-points { flex-direction: column; gap: 0; border-top: 1px solid var(--border); text-align: left; }
   .hero-points li { padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
   .form-actions { grid-template-columns: 1fr; }
