@@ -105,8 +105,17 @@ void main(){
   // runs on into the orange through the soft fold at c
   float wS = min(c, rl) - e;
   vec3 col = P(0.0, clamp(s, min(GD, 0.5 * wS), wS - shp * min(16.0, 0.5 * wS)) / max(wS, 1.0), ry);
-  float se = Ex(400.0);
-  col = tex(col, TH * threads((0.755 * (rx - se) - 0.656 * ry) / css, (0.656 * rx + 0.755 * ry) / css, 0.0, vec4(0.014, 0.032, 0.07, 0.04), vec3(0.0), -0.6));
+  // one set of threads runs through the lilac sheet and the orange: about 57 degrees on the
+  // lilac side, bending to 46 degrees across the fold, so they read as one continuous silk
+  float sc = Cx(150.0);
+  float wq = smoothstep(-50.0, 30.0, rx - c);
+  float tha = radians(mix(57.0, 49.0, smoothstep(150.0, 420.0, ry)));
+  vec2 pp = vec2(rx - sc, ry - 150.0);
+  float acr = mix(dot(vec2(sin(tha), -cos(tha)), pp), dot(vec2(0.719, -0.695), pp), wq);
+  float nth = TH * threads(acr / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
+                           mix(vec4(0.02, 0.045, 0.10, 0.055), vec4(0.065, 0.10, 0.19, 0.09), wq),
+                           mix(vec3(0.0), vec3(0.05, 0.015, 0.004), wq), mix(-0.6, 0.15, wq));
+  col = tex(col, nth);
   // a crease that slides down across the sheet: a light band on its upper side, deeper colour past it
   float dg = rx - (gl0 + gl1 * (ry - 400.0));
   float gA = glA * smoothstep(glTop - 30.0, glTop + 10.0, ry);
@@ -120,8 +129,7 @@ void main(){
   // orange sheet beyond the fold
   float wO = rl - c;
   vec3 org = P(1.0, clamp(dc, shp * min(6.0, 0.5 * wO), wO - min(GD, 0.5 * wO)) / max(wO, 1.0), ry);
-  float sc = Cx(150.0);
-  org = tex(org, TH * threads((0.743 * (rx - sc) - 0.669 * ry) / css, (0.669 * rx + 0.743 * ry) / css, 3.0, vec4(0.03, 0.06, 0.17, 0.11), vec3(0.06, 0.016, 0.004), 0.6));
+  org = tex(org, nth);
   // while the fold is crisp it catches the light: a warm pale band on the lilac side, lighter orange on the other
   float dcc = dc / css;
   vec3 hcol = mix(vec3(255.0, 206.0, 238.0), vec3(254.0, 200.0, 160.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
