@@ -88,6 +88,9 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 
 /* Pricing */
 .price { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; }
+#pricing { position: relative; overflow: hidden; }
+#pricing > .wrap { z-index: 1; }
+.burst { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .price-card { padding: 36px; border-radius: 16px; background: #fff; box-shadow: 0 30px 60px -30px rgba(50, 50, 93, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.15); }
 .price-from { margin: 0; color: var(--muted); font-weight: 500; }
 .price-num { margin: 2px 0 22px; font-size: 4.2rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1; color: var(--ink); }
