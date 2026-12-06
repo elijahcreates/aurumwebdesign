@@ -165,6 +165,62 @@
     });
   });
 
+  /* ---------- Hero: sunset fades into the night as you scroll, with passing birds ---------- */
+  safely(() => {
+    const scene = $(".hero-scene");
+    const hero = $(".hero");
+    const sunset = $(".hero-sunset");
+    const moon = $(".hero-moon");
+    const birds = $(".hero-birds");
+    if (!scene || !sunset || !motion) return;
+
+    if (finePointer) {
+      // Mouse devices: the fade follows the scroll position exactly.
+      sunset.style.transition = "none";
+      moon.style.transition = "none";
+      scrollTasks.push((y) => {
+        const t = clamp(y / (hero.offsetHeight * 0.75), 0, 1);
+        sunset.style.opacity = (1 - t).toFixed(3);
+        birds.style.opacity = (1 - t).toFixed(3);
+        moon.style.opacity = t.toFixed(3);
+      });
+    } else {
+      // Touch screens: switch to night once you are a little way down, with a smooth timed fade.
+      scrollTasks.push((y) => scene.classList.toggle("is-night", y > hero.offsetHeight * 0.3));
+    }
+
+    let visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(hero);
+    }
+    const flock = () => {
+      if (visible && !document.hidden && parseFloat(getComputedStyle(birds).opacity) > 0.3) {
+        const f = document.createElement("div");
+        f.className = "flock";
+        f.style.top = (innerWidth < 760 ? 3 + Math.random() * 5 : 12 + Math.random() * 22).toFixed(1) + "%";
+        const n = 5 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          const size = 16 + Math.random() * 10;
+          s.setAttribute("viewBox", "0 0 24 12");
+          s.setAttribute("width", size.toFixed(1));
+          s.setAttribute("height", (size / 2).toFixed(1));
+          s.style.left = (i * 26 + Math.random() * 14).toFixed(1) + "px";
+          s.style.top = (Math.abs(i - n / 2) * 9 + Math.random() * 8).toFixed(1) + "px";
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", "M1 6 Q6 1 12 7 Q18 1 23 6");
+          p.style.animationDelay = (-Math.random() * 0.6).toFixed(2) + "s";
+          s.appendChild(p);
+          f.appendChild(s);
+        }
+        f.addEventListener("animationend", () => f.remove());
+        birds.appendChild(f);
+      }
+      setTimeout(flock, 11000);
+    };
+    setTimeout(flock, 1500);
+  });
+
   /* ---------- Hero: depth on scroll (sky moves slower than the mountains) ---------- */
   // Mouse devices only: on touch screens scroll updates lag behind the finger and the layers jitter.
   safely(() => {

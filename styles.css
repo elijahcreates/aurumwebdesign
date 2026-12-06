@@ -294,8 +294,27 @@ p { margin: 0 0 1em; }
 .hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(13, 12, 10, 0.88) 0%, rgba(13, 12, 10, 0.55) 38%, rgba(13, 12, 10, 0.25) 62%, rgba(13, 12, 10, 0.55) 84%, var(--bg) 100%);
+  background: linear-gradient(180deg, rgba(20, 12, 30, 0.55) 0%, rgba(20, 12, 30, 0.2) 40%, rgba(20, 12, 30, 0) 62%, rgba(20, 10, 14, 0.55) 86%, var(--bg) 100%);
 }
+/* Sunset that fades into the night sky as you scroll down */
+.hero-sunset { background-image: url("img/hero-sunset.jpg"); transition: opacity 1.4s ease; }
+.hero-moon { transition: opacity 1.4s ease; }
+.motion .hero-moon { opacity: 0; }
+html:not(.motion) .hero-moon { display: none; }
+.hero-scene.is-night .hero-sunset { opacity: 0; }
+.hero-scene.is-night .hero-moon { opacity: 1; }
+.hero-scene.is-night .hero-birds { opacity: 0; }
+.hero-birds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 1s ease; }
+.flock { position: absolute; left: 0; animation: flockFly 16s linear forwards; }
+.flock svg { position: absolute; max-width: none; fill: none; stroke: #0b0708; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.flock svg path { animation: flockFlap 0.6s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes flockFlap { from { transform: scaleY(1); } to { transform: scaleY(-0.35); } }
+@keyframes flockFly { from { transform: translate(-12vw, 0); } to { transform: translate(112vw, -60px); } }
+/* Sunnier gold and soft shadows so the hero text reads on the warm sky */
+.hero .hero-inner h1 em { background: linear-gradient(120deg, #fff1c4 0%, #ffd27a 55%, #f4b25a 100%); -webkit-background-clip: text; background-clip: text; }
+.hero .hero-inner h1 { filter: drop-shadow(0 2px 16px rgba(40, 14, 36, 0.6)); }
+.hero .hero-inner .eyebrow { color: #ffd892; }
+.hero .hero-inner .lead, .hero .hero-inner .hero-price, .hero .hero-inner .hero-points, .hero .hero-inner .eyebrow { text-shadow: 0 2px 18px rgba(30, 10, 30, 0.65), 0 0 2px rgba(0, 0, 0, 0.4); }
 /* Shooting stars stay in the sky: masked out wherever the mountains are. */
 .hero-shooting { -webkit-mask: url("img/hero-skymask.png") center 62% / cover no-repeat; mask: url("img/hero-skymask.png") center 62% / cover no-repeat; }
 .shoot {
@@ -1007,6 +1026,7 @@ h1 em {
 
 @media (max-width: 760px) {
   .hero-moon { right: -4%; top: -1%; width: 120px; }
+  .hero-sunset { background-position: 78% 62%; }
   .motion .hero-stars { transform-origin: 50% 40%; animation-name: skyDriftPhone; animation-duration: 22s; animation-delay: -11s; }
   .container { padding: 0 16px; }
   .nav-toggle { display: block; }

@@ -35,3 +35,4 @@ Then visit http://localhost:8000.
 It's a plain static site, so it works on GitHub Pages, Netlify, Vercel or Cloudflare Pages with no build step.
 - `img/hero-sky.jpg`, `img/hero-stars.jpg`, `img/hero-peaks.webp`, `img/hero-skymask.png`: hero background layers (Unsplash photo, toned to match the ads, with an added Milky Way). The stars drift slowly and shooting stars cross the sky.
 - `img/moon.png`: the moon over the hero background
+- `img/hero-sunset.jpg`: sunset version of the hero, which fades into the night sky as you scroll
