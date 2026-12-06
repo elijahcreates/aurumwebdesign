@@ -158,18 +158,18 @@ void main(){
 
   // second sheet beyond the ribbon, with a darker line just past the ribbon
   vec3 rs = Q(4.0, dp, edge - pe, ry);
-  rs = tex(rs, TH * threads(dp / css, ry / css, 5.0, vec4(0.014, 0.025, 0.025, 0.0), vec3(0.021, 0.02, 0.004), 0.0));
+  rs = tex(rs, TH * threads(dp / css, ry / css, 5.0, vec4(0.02, 0.03, 0.028, 0.0), vec3(0.022, 0.02, 0.004), 0.0));
   rs += vec3(-8.0, 8.0, -45.0) / 255.0 * min(1.0, exp(-(dpe - 0.5) / 0.7));
   rs += vec3(-40.0, 6.0, -20.0) / 255.0 * rim(db, 0.0, 0.9) * (1.0 - step(420.0, ry));
   col = mix(col, rs, smoothstep(-aa, aa, dp));
 
   // the ribbon in front: peach from its left edge to rr, then its pink side out to pe
   vec3 pch = Q(2.0, rx - rl, rr - rl, ry);
-  pch = tex(pch, TH * threads((rx - rl) / css, ry / css, 9.0, vec4(0.012, 0.015, 0.027, 0.039), vec3(0.0, 0.033, 0.009), -0.4));
+  pch = tex(pch, TH * threads((rx - rl) / css, ry / css, 9.0, vec4(0.018, 0.021, 0.032, 0.042), vec3(0.0, 0.033, 0.009), -0.4));
   pch.b += 30.0 / 255.0 * rim(drl, 0.8, 2.2).x;
   pch.b += 23.0 / 255.0 * rim(-drr, 0.3, 1.2).x * step(rl + 2.0, rr);
   vec3 pnk = Q(3.0, rx - rr, pe - rr, ry);
-  pnk = tex(pnk, TH * threads((rx - rr) / css, ry / css, 11.0, vec4(0.005, 0.006, 0.009, 0.0), vec3(0.013, 0.006, 0.001), 0.6));
+  pnk = tex(pnk, TH * threads((rx - rr) / css, ry / css, 11.0, vec4(0.016, 0.017, 0.016, 0.0), vec3(0.022, 0.008, 0.001), 0.6));
   pnk.g += 17.0 / 255.0 * exp(-drr * drr / 4.0) * step(rl + 2.0, rr);
   pnk.b += 30.0 / 255.0 * rim(-dpe, 0.2, 1.2).x;
   vec3 rib = mix(pch, pnk, smoothstep(rr - RB, rr + RB, rx));
@@ -332,10 +332,10 @@ void main(){
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const mobile = w < 760;
-    const ref = hero.querySelector(mobile ? "h1" : ".clients");
+    const ref = hero.querySelector(mobile ? "h1" : ".strip");
     const top = hero.getBoundingClientRect().top;
     const r = ref ? ref.getBoundingClientRect() : null;
-    let want = r ? Math.min(h, r.bottom - top + (mobile ? 18 : 7)) : h * 0.92;
+    let want = r ? Math.min(h, r.bottom - top + (mobile ? 18 : 0)) : h * 0.92;
     if (window.__foldsHC) want = window.__foldsHC;
     if (w === cw && h === ch && Math.abs(want - hcCss) < 1) return;
     cw = w; ch = h; hcCss = want;

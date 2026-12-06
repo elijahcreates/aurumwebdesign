@@ -41,9 +41,11 @@ img, svg { display: block; }
 .pill-block { width: 100%; justify-content: center; padding: 0.85em 1.1em; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; isolation: isolate; background: #fff; padding: 150px 0 98px; min-height: 700px; display: flex; flex-direction: column; }
+.hero { position: relative; overflow: hidden; isolation: isolate; background: #fff; padding: 180px 0 91px; min-height: 700px; display: flex; flex-direction: column; }
 .hero > .wrap { flex: none; }
-.hero .clients { margin-top: auto; padding-top: 70px; }
+/* logo strip right under the buttons, between two hairlines that pass behind the silk */
+.strip { position: relative; z-index: -1; margin-top: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.hero .clients { margin-top: 0; padding: 22px 0; }
 /* Slanted band of flowing colour behind the hero */
 .folds { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .mesh-band canvas, .mesh-cta { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -133,6 +135,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .hero .kicker { font-weight: 600; }
   .hero h1 { max-width: none; }
   .clients { margin-top: 60px; max-width: none; margin-left: 18px; margin-right: 18px; }
+  .strip { margin-top: 56px; }
   .clients-track { gap: 36px; font-size: 1rem; }
   .block { padding: 80px 0; }
   .work-grid, .price, .faq { grid-template-columns: 1fr; gap: 24px; }
