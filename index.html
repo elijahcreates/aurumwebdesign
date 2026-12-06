@@ -19,331 +19,147 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Aurum Web Design: The Gold Standard in Web Design, over a starry mountain sky. Websites start at $499.">
-
-  <!-- Twitter / X -->
+  <meta property="og:image:alt" content="Aurum Web Design: The Gold Standard in Web Design. Websites start at $499.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Aurum Web Design | The Gold Standard in Web Design">
   <meta name="twitter:description" content="Custom websites for small businesses, ready in days. Websites start at $499, with a free quote first.">
   <meta name="twitter:image" content="https://aurumwebdesign.com/og-hero-2.jpg">
-  <meta name="twitter:image:alt" content="Aurum Web Design: The Gold Standard in Web Design, over a starry mountain sky. Websites start at $499.">
-  <meta name="theme-color" content="#0b0b0d">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <script>
-    // Turn animations on only when JavaScript works and the visitor hasn't asked for reduced motion.
-    (function () {
-      var d = document.documentElement;
-      d.classList.add("js");
-      var reduce = false;
-      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-      if (reduce) return;
-      d.classList.add("motion");
-      try {
-        if (sessionStorage.getItem("aurumIntro")) d.classList.add("no-intro");
-        else sessionStorage.setItem("aurumIntro", "1");
-      } catch (e) {}
-      // Safety net: if the main script never starts, show everything.
-      setTimeout(function () { if (!window.__aurum) d.classList.remove("motion"); }, 5000);
-    })();
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Instrument+Sans:wght@400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=55">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="wa" viewBox="0 0 24 24">
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-    </symbol>
+    <symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+    <symbol id="chev" viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
-  <!-- Opening animation -->
-  <div class="intro" aria-hidden="true">
-    <div class="intro-mark">
-      <svg viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" pathLength="1"/></svg>
-      <span>Au</span>
-    </div>
-  </div>
-
-
-  <header class="nav" id="top">
-    <div class="container nav-inner">
-      <a href="#top" class="logo" aria-label="Aurum Web Design home">
-        <span class="logo-mark">Au</span>
-        <span class="logo-text">Aurum <span>Web Design</span></span>
-      </a>
-      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
-        <span></span><span></span><span></span>
-      </button>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top"><span class="mark">Au</span>aurum</a>
       <nav class="nav-links" id="nav-links">
         <a href="#work">Work</a>
         <a href="#pricing">Pricing</a>
         <a href="#process">Process</a>
-        <a href="#why">Why Aurum</a>
-        <a href="#contact" class="btn btn-small">Get a Quote</a>
+        <a href="#faq">FAQs</a>
       </nav>
+      <a class="pill pill-dark nav-cta" href="#contact">Get a quote<svg><use href="#chev"/></svg></a>
     </div>
-    <div class="nav-progress" aria-hidden="true"></div>
   </header>
 
-  <main>
+  <main id="top">
     <section class="hero">
-      <div class="hero-scene" aria-hidden="true">
-        <div class="hero-layer hero-sky"></div>
-        <div class="hero-layer hero-stars"></div>
-        <div class="hero-layer hero-peaks"></div>
-        <div class="hero-shade"></div>
-        <div class="hero-moon"></div>
-        <div class="hero-layer hero-shooting"></div>
+      <canvas class="folds" aria-hidden="true"></canvas>
+      <div class="wrap hero-in">
+        <p class="kicker">Websites start at <b>$499</b></p>
+        <h1>The gold standard in web design. <span>Custom websites for small businesses, <em>ready in days.</em></span></h1>
+        <div class="hero-cta">
+          <a class="pill pill-dark" href="#contact">Get a free quote<svg><use href="#chev"/></svg></a>
+          <a class="pill pill-line" href="https://wa.me/19147481692?text=Hi%20Aurum%20Web%20Design%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener"><svg class="wa"><use href="#wa"/></svg>WhatsApp us</a>
+        </div>
       </div>
-      <div class="container hero-inner">
-        <p class="eyebrow">Now Booking New Projects</p>
-        <h1>
-          <span class="line"><span class="line-in">The <em>Gold Standard</em></span></span>
-          <span class="line"><span class="line-in">in Web Design</span></span>
-        </h1>
-        <p class="lead">Websites for small businesses that deserve to look as good online as they are in person. Designed from scratch, priced up front, ready in days.</p>
-        <p class="hero-price">Websites start at <strong>$499</strong></p>
-        <ul class="hero-points">
-          <li>Most sites ready in 2&ndash;4 business days</li>
-          <li>Custom design, never templates</li>
-          <li>Mobile-first &amp; lightning fast</li>
-          <li>Built to rank on Google</li>
-        </ul>
+      <div class="wrap clients" aria-label="Recent clients">
+        <div class="clients-track"><span>Walders</span><span>Paradise Flowers</span><span>Villa Serena</span><span>Walders</span><span>Paradise Flowers</span><span>Villa Serena</span><span aria-hidden="true">Walders</span><span aria-hidden="true">Paradise Flowers</span><span aria-hidden="true">Villa Serena</span><span aria-hidden="true">Walders</span><span aria-hidden="true">Paradise Flowers</span><span aria-hidden="true">Villa Serena</span></div>
       </div>
-      <a href="#work" class="scroll-hint" aria-label="Scroll down to our work"><span></span></a>
     </section>
 
-    <section class="section work-stack" id="work">
-      <div class="container stack-layout">
-        <div class="stack-head">
-          <p class="eyebrow" data-reveal>Selected Work</p>
-          <h2 class="stack-title" data-split>Three of our best.</h2>
-        </div>
-        <div class="stack-cards">
-          <article class="stack-card stack-walders" style="--i:0">
-            <div class="stack-copy">
-              <h3>Walders</h3>
-              <p class="stack-line">Creamy liqueurs, made to mix.</p>
-              <a class="link-arrow" href="https://walders.vercel.app" target="_blank" rel="noopener">Visit the live site<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-            </div>
-            <a class="stack-media" href="https://walders.vercel.app" target="_blank" rel="noopener" aria-label="Open the Walders website">
-              <span class="frame"><span class="frame-bar"><i></i><i></i><i></i></span><img src="work/shots/walders-desktop-2.jpg" alt="Homepage of the Walders website" width="1440" height="900" loading="lazy"></span>
-              <span class="frame-phone"><img src="work/shots/walders-mobile-2.jpg" alt="" width="780" height="1560" loading="lazy"></span>
-            </a>
-          </article>
-          <article class="stack-card stack-paradise" style="--i:1">
-            <div class="stack-copy">
-              <h3>Paradise Flowers</h3>
-              <p class="stack-line">Fresh flowers for every Shabbos.</p>
-              <a class="link-arrow" href="https://theparadiseflowers.com" target="_blank" rel="noopener">Visit the live site<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-            </div>
-            <a class="stack-media" href="https://theparadiseflowers.com" target="_blank" rel="noopener" aria-label="Open the Paradise Flowers website">
-              <span class="frame"><span class="frame-bar"><i></i><i></i><i></i></span><img src="work/shots/paradiseflowers-desktop-2.jpg" alt="Homepage of the Paradise Flowers website" width="1440" height="900" loading="lazy"></span>
-              <span class="frame-phone"><img src="work/shots/paradiseflowers-mobile-2.jpg" alt="" width="780" height="1560" loading="lazy"></span>
-            </a>
-          </article>
-          <article class="stack-card stack-villa" style="--i:2">
-            <div class="stack-copy">
-              <h3>Villa Serena</h3>
-              <p class="stack-line">An Orlando pool villa, booked in a tap.</p>
-              <a class="link-arrow" href="https://luxuryvillaflorida.vercel.app" target="_blank" rel="noopener">Visit the live site<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-            </div>
-            <a class="stack-media" href="https://luxuryvillaflorida.vercel.app" target="_blank" rel="noopener" aria-label="Open the Villa Serena website">
-              <span class="frame"><span class="frame-bar"><i></i><i></i><i></i></span><img src="work/shots/luxuryvilla-desktop-2.jpg" alt="Homepage of the Villa Serena website" width="1440" height="900" loading="lazy"></span>
-              <span class="frame-phone"><img src="work/shots/luxuryvilla-mobile-2.jpg" alt="" width="780" height="1560" loading="lazy"></span>
-            </a>
-          </article>
+    <section class="block" id="work">
+      <div class="wrap">
+        <p class="eyebrow">Work</p>
+        <h2>Three of our best.</h2>
+        <div class="work-grid">
+          <a class="work-card work-wide" href="https://walders.vercel.app" target="_blank" rel="noopener">
+            <img src="work/shots/walders-desktop-2.jpg" alt="Homepage of the Walders website" width="1440" height="900" loading="lazy">
+            <span class="work-text"><b>Walders</b>Creamy liqueurs, made to mix.<i>Visit site<svg><use href="#chev"/></svg></i></span>
+          </a>
+          <a class="work-card" href="https://theparadiseflowers.com" target="_blank" rel="noopener">
+            <img src="work/shots/paradiseflowers-desktop-2.jpg" alt="Homepage of the Paradise Flowers website" width="1440" height="900" loading="lazy">
+            <span class="work-text"><b>Paradise Flowers</b>Fresh flowers for every Shabbos.<i>Visit site<svg><use href="#chev"/></svg></i></span>
+          </a>
+          <a class="work-card" href="https://luxuryvillaflorida.vercel.app" target="_blank" rel="noopener">
+            <img src="work/shots/luxuryvilla-desktop-2.jpg" alt="Homepage of the Villa Serena website" width="1440" height="900" loading="lazy">
+            <span class="work-text"><b>Villa Serena</b>An Orlando pool villa, booked in a tap.<i>Visit site<svg><use href="#chev"/></svg></i></span>
+          </a>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt offer" id="pricing">
-      <div class="container offer-grid">
-        <div class="offer-price" data-reveal>
-          <p class="eyebrow">Simple Pricing</p>
-          <p class="offer-from">Websites start at</p>
-          <div class="offer-amount-wrap">
-            <p class="offer-amount"><span class="cur">$</span><span data-count="499">499</span></p>
-            <span class="scribble" aria-hidden="true">
-              <svg viewBox="0 0 200 80"><path pathLength="1" d="M84 28C60 22 30 30 12 60"/><path pathLength="1" d="M12.7 45L12 60l12.8-7.8"/><text x="92" y="34" transform="rotate(-6 92 34)">yes, really</text></svg>
-            </span>
-          </div>
-          <p class="offer-note">You get a free quote first, so you know the exact price before any work begins.</p>
-          <a href="https://wa.me/19147481692?text=Hi%20Aurum%20Web%20Design%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener" class="btn btn-large btn-wa"><svg class="btn-icon"><use href="#wa"/></svg>WhatsApp for a Free Quote</a>
-          <p class="offer-small">Free quote &middot; No obligation &middot; Most sites ready in 2&ndash;4 business days</p>
-          <p class="offer-also">Also available: online stores, redesigns of existing sites, and ongoing care.</p>
-        </div>
+    <section class="block block-tint" id="pricing">
+      <div class="wrap price">
         <div>
-          <h3 class="offer-title" data-reveal>Every website includes</h3>
-          <ul class="offer-list" data-stagger>
-            <li data-reveal="right">A custom design made for your business</li>
-            <li data-reveal="right">A site that looks great on phones, tablets and computers</li>
-            <li data-reveal="right">Clean, fast pages built so customers can find you on Google</li>
-            <li data-reveal="right">WhatsApp and contact buttons so customers reach you fast</li>
-            <li data-reveal="right">Full ownership of your website and content</li>
+          <p class="eyebrow">Pricing</p>
+          <h2>One clear price to start.</h2>
+          <p class="sub">Every project starts with a free quote, so you know the exact price before any work begins.</p>
+        </div>
+        <div class="price-card">
+          <p class="price-from">Websites from</p>
+          <p class="price-num">$499</p>
+          <ul>
+            <li>Custom design</li>
+            <li>Built for phones first</li>
+            <li>WhatsApp and contact buttons</li>
+            <li>Yours to own</li>
           </ul>
+          <a class="pill pill-dark pill-block" href="https://wa.me/19147481692?text=Hi%20Aurum%20Web%20Design%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener">Get a free quote<svg><use href="#chev"/></svg></a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="process">
-      <div class="container">
-        <div class="sec-head">
-          <div>
-            <p class="eyebrow" data-reveal>How It Works</p>
-            <h2 data-split>From idea to launch in four steps</h2>
-          </div>
-          <p class="section-lead" data-reveal>Most sites are ready in 2&ndash;4 business days, and you see the design before anything is built.</p>
-        </div>
-        <ol class="steps" data-stagger>
-          <li data-reveal><h3>Discover</h3><p>We learn about your business, your goals and your customers.</p></li>
-          <li data-reveal><h3>Design</h3><p>You get a custom design to review. We refine it until it&rsquo;s exactly right.</p></li>
-          <li data-reveal><h3>Develop</h3><p>We build your site with clean, fast, mobile-friendly code.</p></li>
-          <li data-reveal><h3>Launch</h3><p>Your site goes live, and we stay on hand to support you as you grow.</p></li>
+    <section class="block" id="process">
+      <div class="wrap">
+        <p class="eyebrow">Process</p>
+        <h2>Live in 2&ndash;4 days.</h2>
+        <ol class="steps">
+          <li><span>01</span><b>Discover</b>Your business and goals.</li>
+          <li><span>02</span><b>Design</b>A custom design to review.</li>
+          <li><span>03</span><b>Develop</b>Fast, mobile-first build.</li>
+          <li><span>04</span><b>Launch</b>Live, with support after.</li>
         </ol>
       </div>
     </section>
 
-    <section class="section section-alt" id="why">
-      <div class="container why">
-        <div class="why-text">
-          <p class="eyebrow" data-reveal>Why Aurum</p>
-          <h2 data-split>Gold doesn&rsquo;t tarnish. Neither should your website.</h2>
-          <figure class="note" data-reveal>
-            <blockquote>When you message Aurum, you&rsquo;re talking to me, the person who builds your site. No sales team and no runaround. Tell me what your business needs and I&rsquo;ll tell you honestly what it will cost.</blockquote>
-            <figcaption><span class="sig">Elijah</span><small>Founder, Aurum Web Design</small></figcaption>
-          </figure>
-          <div data-reveal><a href="#contact" class="btn">Let&rsquo;s Talk</a></div>
+    <section class="block block-tint" id="faq">
+      <div class="wrap faq">
+        <div>
+          <p class="eyebrow">FAQs</p>
+          <h2>Questions, answered.</h2>
         </div>
-        <ul class="why-list" data-stagger>
-          <li data-reveal="right">
-            <h3>Personal service</h3>
-            <p>You work directly with the person building your site. No middlemen, no runaround.</p>
-          </li>
-          <li data-reveal="right">
-            <h3>Clear pricing</h3>
-            <p>Know exactly what you&rsquo;re paying for before we start. No surprise fees.</p>
-          </li>
-          <li data-reveal="right">
-            <h3>Built for results</h3>
-            <p>Every design choice is made to win trust and turn visitors into customers.</p>
-          </li>
-          <li data-reveal="right">
-            <h3>Yours to keep</h3>
-            <p>You own your website and your content, start to finish.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section" id="faq">
-      <div class="container faq">
-        <div class="faq-head">
-          <p class="eyebrow" data-reveal>Good Questions</p>
-          <h2 data-split>Everything you want to know first</h2>
-        </div>
-        <div class="faq-list" data-stagger>
-          <details class="faq-item" data-reveal>
-            <summary>How much does a website cost?</summary>
-            <div class="faq-a"><p>Websites start at $499. The final price depends on how many pages and features you need. Message us on WhatsApp and you&rsquo;ll get a free quote before any work begins.</p></div>
-          </details>
-          <details class="faq-item" data-reveal>
-            <summary>How long does it take?</summary>
-            <div class="faq-a"><p>Most sites are ready in 2&ndash;4 business days. Larger sites can take longer, and you&rsquo;ll get a clear timeline together with your quote.</p></div>
-          </details>
-          <details class="faq-item" data-reveal>
-            <summary>What do you need from me to get started?</summary>
-            <div class="faq-a"><p>A logo, a few photos and a short description of your business are a great start. If you don&rsquo;t have those yet, we&rsquo;ll help you work them out.</p></div>
-          </details>
-          <details class="faq-item" data-reveal>
-            <summary>Will my website work on phones?</summary>
-            <div class="faq-a"><p>Yes. Every site is designed for phones first, then tablets and computers, so it looks right on any screen.</p></div>
-          </details>
-          <details class="faq-item" data-reveal>
-            <summary>Do I own my website?</summary>
-            <div class="faq-a"><p>Yes. The website and everything on it are yours.</p></div>
-          </details>
-          <details class="faq-item" data-reveal>
-            <summary>I already have a website. Can you redo it?</summary>
-            <div class="faq-a"><p>Yes. We can give an existing site a full redesign so it matches the quality of your business.</p></div>
-          </details>
+        <div class="faq-list">
+          <details><summary>How much does a website cost?</summary><p>Websites start at $499. The final price depends on pages and features, and you get a free quote first.</p></details>
+          <details><summary>How long does it take?</summary><p>Most sites are ready in 2&ndash;4 business days.</p></details>
+          <details><summary>Will it work on phones?</summary><p>Yes. Every site is designed for phones first.</p></details>
+          <details><summary>Do I own my website?</summary><p>Yes. The site and everything on it are yours.</p></details>
+          <details><summary>Can you redo my existing site?</summary><p>Yes. We can fully redesign an existing website.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt cta" id="contact">
-      <div class="container contact">
-        <div class="contact-text">
-          <p class="eyebrow" data-reveal>Get in Touch</p>
-          <h2 data-split>Ready for a website that shines?</h2>
-          <p data-reveal><strong>Websites start at $499.</strong> WhatsApp us for a free quote on yours, or send the form and we&rsquo;ll get back to you with ideas.</p>
-          <div data-reveal>
-            <a class="btn-chat btn-wa" href="https://wa.me/19147481692" target="_blank" rel="noopener">
-              <svg class="btn-chat-icon" aria-hidden="true"><use href="#wa"/></svg>
-              <span>Chat with us on WhatsApp</span>
-              <svg class="btn-chat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-            </a>
-          </div>
-          <div class="contact-links" data-stagger>
-            <a class="contact-link" data-reveal href="https://wa.me/19147481692?text=Hi%20Aurum%20Web%20Design%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener">
-              <span class="contact-link-icon wa"><svg><use href="#wa"/></svg></span>
-              <span><small>WhatsApp for a quote</small>(914) 748-1692</span>
-            </a>
-            <a class="contact-link" data-reveal href="mailto:aurumwebsitedesigns@gmail.com">
-              <span class="contact-link-icon"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></span>
-              <span><small>Email</small>aurumwebsitedesigns@gmail.com</span>
-            </a>
-          </div>
+    <section class="cta" id="contact">
+      <canvas class="mesh mesh-cta" aria-hidden="true"></canvas>
+      <div class="wrap cta-in">
+        <h2>Ready for a website that shines?</h2>
+        <p>Message us for a free quote.</p>
+        <div class="hero-cta">
+          <a class="pill pill-light" href="https://wa.me/19147481692?text=Hi%20Aurum%20Web%20Design%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener"><svg class="wa"><use href="#wa"/></svg>WhatsApp (914) 748-1692</a>
+          <a class="pill pill-ghost" href="mailto:aurumwebsitedesigns@gmail.com">aurumwebsitedesigns@gmail.com</a>
         </div>
-        <form class="contact-form" id="contact-form" data-reveal novalidate>
-          <label>
-            <span>Name</span>
-            <input type="text" name="name" autocomplete="name" required>
-          </label>
-          <label>
-            <span>Email</span>
-            <input type="email" name="email" autocomplete="email" required>
-          </label>
-          <label>
-            <span>Business (optional)</span>
-            <input type="text" name="business" autocomplete="organization">
-          </label>
-          <label>
-            <span>Tell us about your project</span>
-            <textarea name="message" rows="4" required></textarea>
-          </label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-wa" data-via="whatsapp"><svg class="btn-icon"><use href="#wa"/></svg>Send on WhatsApp</button>
-            <button type="submit" class="btn btn-ghost" data-via="email">Send by Email</button>
-          </div>
-          <p class="form-status" role="status" aria-live="polite"></p>
-          <p class="form-small">Free quote &middot; No obligation</p>
-        </form>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wordmark" aria-hidden="true">
-      <span style="--i:0">A</span><span style="--i:1">U</span><span style="--i:2">R</span><span style="--i:3">U</span><span style="--i:4">M</span>
-    </div>
-    <div class="container footer-inner">
-      <a href="#top" class="logo" aria-label="Back to top">
-        <span class="logo-mark">Au</span>
-        <span class="logo-text">Aurum <span>Web Design</span></span>
-      </a>
-      <p>&copy; <span id="year">2026</span> Aurum Web Design. Designed and built by us, naturally.</p>
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span class="brand"><span class="mark">Au</span>aurum</span>
+      <span>&copy; <span id="year">2026</span> Aurum Web Design</span>
     </div>
   </footer>
 
-  <a class="wa-fab" href="https://wa.me/19147481692?text=Hi%20Aurum%20Web%20Design%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
-    <svg><use href="#wa"/></svg>
-    <span>WhatsApp for a quote</span>
-  </a>
-
-  <script src="script.js?v=29"></script>
+  <script src="folds.js?v=22"></script>
+  <script src="gradient.js?v=50"></script>
+  <script src="script.js?v=51"></script>
   <script data-goatcounter="https://aurumwebdesign.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

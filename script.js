@@ -1,291 +1,97 @@
+// Flowing ribbon animation: wide twisting bands built from many fine strands,
+// coloured from deep amber to bright gold, slowly sweeping across the hero.
 (() => {
   "use strict";
-  window.__aurum = true;
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
 
-  const root = document.documentElement;
-  const motion = root.classList.contains("motion");
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const $ = (sel, el = document) => el.querySelector(sel);
-  const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  let reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
-  // Each feature runs on its own so one failure can't break the rest of the page.
-  const safely = (fn) => { try { fn(); } catch (err) { console.error(err); } };
-
-  const WHATSAPP_NUMBER = "19147481692";
-  const CONTACT_EMAIL = "aurumwebsitedesigns@gmail.com";
-
-  // Things that update while the page scrolls.
-  const scrollTasks = [];
-  let scrollQueued = false;
-  const runScrollTasks = () => {
-    scrollQueued = false;
-    const y = window.scrollY;
-    scrollTasks.forEach((task) => task(y));
+  const palettes = {
+    light: [
+      [[255, 214, 120], [242, 160, 61], [214, 104, 60], [150, 64, 120]],
+      [[255, 236, 170], [236, 178, 72], [196, 120, 40], [120, 70, 40]],
+      [[250, 190, 110], [230, 120, 80], [180, 70, 110], [96, 50, 140]],
+    ],
   };
-  const queueScroll = () => {
-    if (!scrollQueued) {
-      scrollQueued = true;
-      requestAnimationFrame(runScrollTasks);
-    }
-  };
-  window.addEventListener("scroll", queueScroll, { passive: true });
-  window.addEventListener("resize", queueScroll);
 
-  /* ---------- Mobile menu ---------- */
-  const toggle = $(".nav-toggle");
-  const links = $("#nav-links");
-  const setMenu = (open) => {
-    links.classList.toggle("open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  };
-  safely(() => {
-    toggle.addEventListener("click", () => setMenu(!links.classList.contains("open")));
-    links.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-  });
+  function ribbonField(canvas, opts) {
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener("resize", resize);
 
-  /* ---------- Footer year ---------- */
-  safely(() => { $("#year").textContent = new Date().getFullYear(); });
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const ramp = (stops, t) => {
+      const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n));
+      return mix(stops[i], stops[i + 1], t * n - i);
+    };
 
-  /* ---------- Nav: gold progress bar, hides on the way down, returns on the way up ---------- */
-  safely(() => {
-    const nav = $(".nav");
-    let lastY = window.scrollY;
-    scrollTasks.push((y) => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      nav.style.setProperty("--sp", max > 0 ? clamp(y / max, 0, 1).toFixed(4) : "0");
-      // Touch screens: keep the bar in place; hiding it fights the browser's own toolbar and looks jumpy.
-      if (!motion || !finePointer) return;
-      const menuOpen = links.classList.contains("open");
-      if (y > lastY + 4 && y > 300 && !menuOpen) nav.classList.add("nav-hidden");
-      else if (y < lastY - 4 || y <= 300) nav.classList.remove("nav-hidden");
-      lastY = y;
-    });
-  });
+    // each ribbon: a path from lower-left to upper-right with a twisting width
+    const ribbons = opts.ribbons;
 
-  /* ---------- Split text into words ---------- */
-  const splitWords = (el, className) => {
-    const words = [];
-    const walk = (node) => {
-      Array.from(node.childNodes).forEach((child) => {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const frag = document.createDocumentFragment();
-          child.textContent.split(/(\s+)/).forEach((token) => {
-            if (!token) return;
-            if (/^\s+$/.test(token)) { frag.appendChild(document.createTextNode(" ")); return; }
-            const word = document.createElement("span");
-            word.className = className;
-            const inner = document.createElement("span");
-            inner.textContent = token;
-            word.appendChild(inner);
-            words.push(word);
-            frag.appendChild(word);
-          });
-          child.replaceWith(frag);
-        } else if (child.nodeType === Node.ELEMENT_NODE) {
-          walk(child);
+    function draw(time) {
+      ctx.clearRect(0, 0, W, H);
+      const t = time / 1000;
+      ribbons.forEach((r, ri) => {
+        const steps = 90;
+        // enough strands that neighbours overlap, so the band reads as solid silk with fine grain
+        const strands = Math.max(40, Math.ceil(r.width * Math.min(W, 1400) / 1.7));
+        const pal = palettes.light[r.pal];
+        const pts = [];
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = W * (r.x0 + (r.x1 - r.x0) * u) + Math.sin(u * 3 + t * 0.25 + ri) * W * 0.035;
+          const y = H * (r.y0 + (r.y1 - r.y0) * u) + Math.sin(u * 5.2 + t * 0.35 + ri * 2) * H * r.wave;
+          // twist: width swings through zero so the band appears to fold over itself
+          const tw = Math.cos(u * r.turns * Math.PI + t * r.speed + ri);
+          const width = r.width * Math.min(W, 1400) * tw;
+          pts.push([x, y, width, tw]);
+        }
+        // unit normals along the path, so the band's width runs across it
+        const nrm = pts.map((p, s) => {
+          const a = pts[Math.max(0, s - 1)], b = pts[Math.min(steps, s + 1)];
+          const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+          return [-dy / l, dx / l];
+        });
+        for (let k = 0; k < strands; k++) {
+          const f = k / (strands - 1) - 0.5;
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const [x, y, w] = pts[s];
+            const px = x + nrm[s][0] * w * f, py = y + nrm[s][1] * w * f;
+            s ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          const g = ctx.createLinearGradient(W * r.x0, H * r.y0, W * r.x1, H * r.y1);
+          for (let c = 0; c <= 4; c++) {
+            const u = c / 4;
+            // shading across the band: edges darker, centre brighter, changes as it twists
+            const shade = 0.72 + 0.28 * Math.cos(f * Math.PI) * (0.6 + 0.4 * Math.abs(Math.cos(u * r.turns * Math.PI + t * r.speed + ri)));
+            const col = ramp(pal, Math.min(1, Math.max(0, u * 0.85 + (f + 0.5) * 0.15)));
+            g.addColorStop(u, `rgba(${(col[0] * shade) | 0},${(col[1] * shade) | 0},${(col[2] * shade) | 0},${opts.alpha})`);
+          }
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
         }
       });
-    };
-    walk(el);
-    return words;
-  };
-
-  /* ---------- Reveal on scroll ---------- */
-  safely(() => {
-    if (!motion) return;
-
-    $$("[data-split]").forEach((el) => {
-      splitWords(el, "w").forEach((word, i) => word.firstChild.style.setProperty("--i", i));
-    });
-    $$("[data-stagger]").forEach((group) => {
-      Array.from(group.children).forEach((child, i) => child.style.setProperty("--i", i));
-    });
-
-    const targets = $$("[data-reveal], [data-split], .wordmark");
-    if (!("IntersectionObserver" in window)) {
-      targets.forEach((el) => el.classList.add("in"));
-      return;
     }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
-    targets.forEach((el) => observer.observe(el));
-  });
 
-  /* ---------- Hero: an occasional shooting star ---------- */
-  safely(() => {
-    const layer = $(".hero-shooting");
-    if (!motion || !layer) return;
-    const hero = $(".hero");
-    let visible = true;
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(hero);
-    }
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const spawn = () => {
-      if (visible && !document.hidden) {
-        const s = document.createElement("span");
-        s.className = "shoot";
-        s.style.left = rand(25, 92).toFixed(1) + "%";
-        s.style.top = rand(4, 34).toFixed(1) + "%";
-        s.style.setProperty("--a", rand(148, 166).toFixed(1) + "deg");
-        s.style.setProperty("--dist", Math.round(rand(320, 560)) + "px");
-        s.addEventListener("animationend", () => s.remove());
-        layer.appendChild(s);
-      }
-      setTimeout(spawn, rand(8000, 15000));
+    let visible = true, start = performance.now();
+    if ("IntersectionObserver" in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas);
+    const loop = (now) => {
+      if (visible && !document.hidden) draw(reduce ? 4000 : now - start);
+      if (!reduce) requestAnimationFrame(loop);
     };
-    setTimeout(spawn, 3500);
-  });
+    requestAnimationFrame(loop);
+    if (reduce) setTimeout(() => draw(4000), 50);
+  }
 
-  /* ---------- Work: covered cards shrink back as the next one slides over (mouse devices only) ---------- */
-  safely(() => {
-    if (!motion || !finePointer) return;
-    const cards = $$(".stack-card");
-    if (cards.length < 2) return;
-    scrollTasks.push(() => {
-      cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        if (!next) return;
-        const a = card.getBoundingClientRect();
-        const b = next.getBoundingClientRect();
-        // 0 when the next card is a full card-height away, 1 when it has fully covered this one
-        const t = clamp(1 - (b.top - a.top) / a.height, 0, 1);
-        card.style.transform = `scale(${(1 - t * 0.06).toFixed(4)})`;
-        card.style.filter = `brightness(${(1 - t * 0.45).toFixed(3)})`;
-      });
-    });
-  });
-
-  /* ---------- Hero: depth on scroll (sky moves slower than the mountains) ---------- */
-  // Mouse devices only: on touch screens scroll updates lag behind the finger and the layers jitter.
-  safely(() => {
-    if (!motion || !finePointer) return;
-    const hero = $(".hero");
-    const far = $$(".hero-sky, .hero-stars, .hero-moon");
-    const near = $$(".hero-peaks, .hero-shooting");
-    if (!hero || !far.length) return;
-    scrollTasks.push((y) => {
-      const h = hero.offsetHeight;
-      if (y > h) return;
-      far.forEach((el) => { el.style.translate = "0 " + (y * 0.5).toFixed(1) + "px"; });
-      near.forEach((el) => { el.style.translate = "0 " + (y * 0.2).toFixed(1) + "px"; });
-    });
-  });
-
-  /* ---------- Hero: content drifts away as you scroll (mouse devices only) ---------- */
-  safely(() => {
-    if (!motion || !finePointer) return;
-    const hero = $(".hero");
-    const inner = $(".hero-inner");
-    scrollTasks.push((y) => {
-      const height = hero.offsetHeight;
-      if (y > height) return;
-      const t = clamp(y / height, 0, 1);
-      inner.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0) scale(${(1 - t * 0.06).toFixed(4)})`;
-      inner.style.opacity = (1 - t * 1.25).toFixed(3);
-    });
-  });
-
-  /* ---------- Floating WhatsApp button appears after the first scroll ---------- */
-  safely(() => {
-    const fab = $(".wa-fab");
-    if (!fab) return;
-    let peeked = false;
-    scrollTasks.push((y) => {
-      fab.classList.toggle("show", y > 240);
-      // Open the label once, briefly, so visitors notice they can ask for a quote.
-      if (!peeked && y > 900) {
-        peeked = true;
-        fab.classList.add("peek");
-        setTimeout(() => fab.classList.remove("peek"), 5000);
-      }
-    });
-  });
-
-  /* ---------- Price counts up when it scrolls into view ---------- */
-  safely(() => {
-    if (!motion || !("IntersectionObserver" in window)) return;
-    $$("[data-count]").forEach((el) => {
-      const target = Number(el.dataset.count);
-      if (!Number.isFinite(target)) return;
-      // A hidden copy of the final number keeps the width fixed while the visible one counts.
-      const ghost = document.createElement("span");
-      ghost.className = "count-ghost";
-      ghost.setAttribute("aria-hidden", "true");
-      ghost.textContent = String(target);
-      const live = document.createElement("span");
-      live.className = "count-live";
-      live.textContent = "0";
-      el.classList.add("count");
-      el.setAttribute("aria-label", String(target));
-      el.textContent = "";
-      el.append(ghost, live);
-
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries[0].isIntersecting) return;
-        observer.disconnect();
-        const start = performance.now() + 250;
-        const duration = 1400;
-        const step = (now) => {
-          const t = clamp((now - start) / duration, 0, 1);
-          live.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
-          if (t < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }, { threshold: 0.4 });
-      observer.observe(el);
-    });
-  });
-
-  /* ---------- Contact form: sends through WhatsApp or the visitor's email app ---------- */
-  safely(() => {
-    const form = $("#contact-form");
-    const status = $(".form-status", form);
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      let valid = true;
-      $$("[required]", form).forEach((field) => {
-        const ok = field.value.trim() !== "" && (field.type !== "email" || /\S+@\S+\.\S+/.test(field.value));
-        field.classList.toggle("invalid", !ok);
-        if (!ok) valid = false;
-      });
-      if (!valid) {
-        status.textContent = "Please fill in your name, a valid email and a short message.";
-        return;
-      }
-
-      const data = new FormData(form);
-      const via = (e.submitter && e.submitter.dataset.via) || "whatsapp";
-      const lines = [
-        `Name: ${data.get("name")}`,
-        `Email: ${data.get("email")}`,
-        `Business: ${data.get("business") || "-"}`,
-        "",
-        data.get("message"),
-      ];
-
-      if (via === "email") {
-        const subject = `New project inquiry from ${data.get("name")}`;
-        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-        status.textContent = "Thanks! Your email app should open with your message ready to send.";
-      } else {
-        const text = ["Hi Aurum Web Design, I'd like a quote for a website.", "", ...lines].join("\n");
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-        status.textContent = "Thanks! WhatsApp should open with your message ready to send.";
-      }
-      form.reset();
-    });
-  });
-
-  runScrollTasks();
 })();
