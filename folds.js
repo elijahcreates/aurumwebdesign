@@ -103,6 +103,8 @@ void main(){
   float css = dax * pxs * 1180.0;      // reference px per css px, so fibres stay fine
 
   float e = Ex(ry), c = Cx(ry), rl = L(2.0, ry), rr = L(3.0, ry), b = Bx(ry), pe = L(6.0, ry);
+  // nothing to draw left of the sheet or below the bottom line: skip the costly work there
+  if ((rx < e - 2.0 * aa && rx < rl - 2.0 * aa) || py > hc + 1.0) { gl_FragColor = vec4(0.0); return; }
   // the fold turns crisp from the top down, together with the light running along it
   float hlz = hlA * smoothstep(hlTop - 20.0, hlTop + 20.0, ry) * (1.0 - smoothstep(hlBot - 20.0, hlBot + 20.0, ry));
   float shp = max(1.0 - clamp(CW / 8.0, 0.0, 1.0), hlz);
@@ -333,7 +335,7 @@ void main(){
     const ref = hero.querySelector(mobile ? "h1" : ".clients");
     const top = hero.getBoundingClientRect().top;
     const r = ref ? ref.getBoundingClientRect() : null;
-    let want = r ? Math.min(h, r.bottom - top + (mobile ? 18 : 28)) : h * 0.92;
+    let want = r ? Math.min(h, r.bottom - top + (mobile ? 18 : 7)) : h * 0.92;
     if (window.__foldsHC) want = window.__foldsHC;
     if (w === cw && h === ch && Math.abs(want - hcCss) < 1) return;
     cw = w; ch = h; hcCss = want;
