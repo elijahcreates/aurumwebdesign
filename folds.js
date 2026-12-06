@@ -77,6 +77,8 @@ uniform float RB;
 uniform float TH;
 uniform float CW;
 uniform float gl0, gl1, glA, glTop, glB;
+const vec3 OTH = vec3(0.31, 0.81, 0.43);
+const float GPL = 0.18, GPK = 0.5, GRT = 0.5, GBB = 0.9;
 vec3 Q(float band, float d, float w, float ry){
   w = max(w, 1.0);
   float g = min(GD, 0.5 * w);
@@ -114,22 +116,26 @@ void main(){
   float acr = mix(dot(vec2(sin(tha), -cos(tha)), pp), dot(vec2(0.719, -0.695), pp), wq);
   float nth = TH * threads(acr / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
                            mix(vec4(0.02, 0.045, 0.10, 0.055), vec4(0.065, 0.10, 0.19, 0.09), wq),
-                           mix(vec3(0.0), vec3(0.05, 0.015, 0.004), wq), mix(-0.6, 0.15, wq));
-  col = tex(col, nth);
+                           vec3(0.05, 0.015, 0.004) * smoothstep(-12.0, 8.0, rx - c), mix(-0.6, 0.15, wq));
+  col = mix(tex(col, nth), col + nth * OTH, wq);
   // a crease that slides down across the sheet: a light band on its upper side, deeper colour past it
   float dg = rx - (gl0 + gl1 * (ry - 400.0));
   float gA = glA * smoothstep(glTop - 30.0, glTop + 10.0, ry);
-  float ghl = smoothstep(-13.0, -3.0, dg) * (1.0 - smoothstep(-aa, aa, dg));
-  float grs = smoothstep(-aa, aa, dg) * (0.3 + 0.7 * smoothstep(0.0, 6.0, dg));
-  col.g *= 1.0 + gA * (0.50 * ghl - 0.08 * grs);
-  col.b *= 1.0 + gA * glB * (0.30 * ghl - 0.22 * grs);
-  col.r *= 1.0 - 0.05 * gA * rim(max(dg, 0.0) / css, 0.0, 0.9).x * step(0.0, dg);
+  // a hairline spike, a faint step on its upper side and a soft glow fading out below it
+  float gaw = max(aa, 0.5);
+  float gpk = exp(-dg * dg / (0.25 + gaw * gaw));
+  float gpl = smoothstep(-6.0, -4.5, dg) * (1.0 - smoothstep(-1.0, 0.0, dg));
+  float grt = exp(-max(dg, 0.0) * max(dg, 0.0) / 17.6) * smoothstep(-gaw, gaw, dg);
+  float gpf = gA * max(max(GPL * gpl, GPK * gpk), GRT * grt);
+  col.g *= 1.0 + gpf;
+  col.b *= 1.0 + GBB * gpf;
   col += (vec3(16.0, 6.0, 0.0) * exp(-ds / 2.5) + vec3(0.0, 7.0, -35.0) * exp(-ds / 0.6)) / 255.0;
 
   // orange sheet beyond the fold
   float wO = rl - c;
   vec3 org = P(1.0, clamp(dc, shp * min(6.0, 0.5 * wO), wO - min(GD, 0.5 * wO)) / max(wO, 1.0), ry);
-  org = tex(org, nth);
+  // on the orange the threads shift the hue (yellower or redder) rather than the brightness
+  org = org + nth * OTH;
   // while the fold is crisp it catches the light: a warm pale band on the lilac side, lighter orange on the other
   float dcc = dc / css;
   vec3 hcol = mix(vec3(255.0, 206.0, 238.0), vec3(254.0, 200.0, 160.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
