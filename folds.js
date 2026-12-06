@@ -76,7 +76,7 @@ uniform float GD;
 uniform float RB;
 uniform float TH;
 uniform float CW;
-uniform float gl0, gl1, glA, glTop, glB;
+uniform float gl0, gl1, glA, glTop, glB, hlTop, hlBot, hlA;
 const vec4 WL = vec4(0.03, 0.05, 0.07, 0.04), WO = vec4(0.05, 0.07, 0.19, 0.16);
 const vec3 WO2 = vec3(0.05, 0.02, 0.004);
 const float CWK = 2.0;
@@ -144,9 +144,11 @@ void main(){
   org = org + nth * OTH;
   // while the fold is crisp it catches the light: a warm pale band on the lilac side, lighter orange on the other
   float dcc = dc / css;
-  vec3 hcol = mix(vec3(255.0, 206.0, 238.0), vec3(254.0, 200.0, 160.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
-  col = mix(col, hcol, 0.7 * shp * (1.0 - smoothstep(2.0, 4.0, -dcc)) * (1.0 - step(0.0, dc)) * (1.0 - smoothstep(240.0, 320.0, ry)));
-  org += vec3(0.0, 14.0, 24.0) / 255.0 * shp * (1.0 - smoothstep(0.0, 4.0, dcc)) * (1.0 - smoothstep(170.0, 290.0, ry));
+  // the light runs down the fold: hlTop and hlBot bound the lit stretch as it travels
+  float hl = shp * hlA * smoothstep(hlTop - 20.0, hlTop + 20.0, ry) * (1.0 - smoothstep(hlBot - 20.0, hlBot + 20.0, ry));
+  vec3 hcol = mix(vec3(255.0, 214.0, 240.0), vec3(254.0, 210.0, 155.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
+  col = mix(col, hcol, 0.95 * hl * (1.0 - smoothstep(2.0, 4.0, -dcc)) * (1.0 - step(0.0, dc)));
+  org += vec3(0.0, 26.0, 45.0) / 255.0 * hl * (1.0 - smoothstep(0.0, 4.0, dcc));
   float cw = max(CW * CWK, aa);
   col = mix(col, org, smoothstep(-cw, cw, dc) * (1.0 - smoothstep(-aa, aa, rx - rl)));
 
@@ -294,9 +296,16 @@ void main(){
     const c15 = ((t % 15) + 15) % 15;
     const sharp = Math.max(sstep(10.3, 11.8, c15), 1 - sstep(0.3, 1.6, c15));
     gl.uniform1f(U.CW, (window.__CW != null ? window.__CW : 8.0) * (1 - sharp));
+    const hu = (((t - 10.5) % 15) + 15) % 15;
+    const HB = [[0, 85], [0.5, 100], [1.5, 118], [2.5, 185], [3.5, 230], [4.5, 270], [5.5, 310], [15, 310]];
+    let hb = 85;
+    for (let i = 1; i < HB.length; i++) if (hu <= HB[i][0]) { const [a0, b0] = HB[i - 1], [a1, b1] = HB[i]; hb = b0 + (b1 - b0) * (hu - a0) / (a1 - a0); break; }
+    gl.uniform1f(U.hlBot, hb);
+    gl.uniform1f(U.hlTop, Math.max(0, hu - 3.9) * 170);
+    gl.uniform1f(U.hlA, 1 - sstep(5.3, 6.3, hu));
   }
   const U = {};
-  ["res", "t", "hc", "amap", "pxs", "tab", "pal", "GD", "RB", "TH", "pxs2", "CW", "gl0", "gl1", "glA", "glTop", "glB"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+  ["res", "t", "hc", "amap", "pxs", "tab", "pal", "GD", "RB", "TH", "pxs2", "CW", "gl0", "gl1", "glA", "glTop", "glB", "hlTop", "hlBot", "hlA"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.tab, 0);
   gl.uniform1i(U.pal, 1);
   gl.uniform1f(U.GD, window.__GD != null ? window.__GD : 3.0);
