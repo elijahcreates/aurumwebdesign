@@ -273,6 +273,8 @@ p { margin: 0 0 1em; }
 
 /* The hero sky is built in layers so it can move: sky, stars, moon, shooting stars, mountains, shade. */
 .hero-scene { position: absolute; inset: 0; overflow: hidden; isolation: isolate; pointer-events: none; }
+/* Keep each layer on its own GPU layer so scrolling never repaints the large images. */
+.hero-layer, .hero-moon { will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hero-layer { position: absolute; inset: 0; background-repeat: no-repeat; background-size: cover; background-position: center 62%; }
 .hero-sky { background-image: url("img/hero-sky.jpg"); }
 .hero-stars { background-image: url("img/hero-stars.jpg"); mix-blend-mode: screen; transform-origin: 50% 160%; }

@@ -56,7 +56,8 @@
     scrollTasks.push((y) => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       nav.style.setProperty("--sp", max > 0 ? clamp(y / max, 0, 1).toFixed(4) : "0");
-      if (!motion) return;
+      // Touch screens: keep the bar in place; hiding it fights the browser's own toolbar and looks jumpy.
+      if (!motion || !finePointer) return;
       const menuOpen = links.classList.contains("open");
       if (y > lastY + 4 && y > 300 && !menuOpen) nav.classList.add("nav-hidden");
       else if (y < lastY - 4 || y <= 300) nav.classList.remove("nav-hidden");
@@ -145,9 +146,9 @@
     setTimeout(spawn, 3500);
   });
 
-  /* ---------- Work: covered cards shrink back as the next one slides over ---------- */
+  /* ---------- Work: covered cards shrink back as the next one slides over (mouse devices only) ---------- */
   safely(() => {
-    if (!motion) return;
+    if (!motion || !finePointer) return;
     const cards = $$(".stack-card");
     if (cards.length < 2) return;
     scrollTasks.push(() => {
@@ -165,8 +166,9 @@
   });
 
   /* ---------- Hero: depth on scroll (sky moves slower than the mountains) ---------- */
+  // Mouse devices only: on touch screens scroll updates lag behind the finger and the layers jitter.
   safely(() => {
-    if (!motion) return;
+    if (!motion || !finePointer) return;
     const hero = $(".hero");
     const far = $$(".hero-sky, .hero-stars, .hero-moon");
     const near = $$(".hero-peaks, .hero-shooting");
@@ -179,9 +181,9 @@
     });
   });
 
-  /* ---------- Hero: content drifts away as you scroll ---------- */
+  /* ---------- Hero: content drifts away as you scroll (mouse devices only) ---------- */
   safely(() => {
-    if (!motion) return;
+    if (!motion || !finePointer) return;
     const hero = $(".hero");
     const inner = $(".hero-inner");
     scrollTasks.push((y) => {
