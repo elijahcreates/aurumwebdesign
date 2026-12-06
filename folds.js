@@ -103,7 +103,9 @@ void main(){
   float css = dax * pxs * 1180.0;      // reference px per css px, so fibres stay fine
 
   float e = Ex(ry), c = Cx(ry), rl = L(2.0, ry), rr = L(3.0, ry), b = Bx(ry), pe = L(6.0, ry);
-  float shp = 1.0 - clamp(CW / 8.0, 0.0, 1.0);
+  // the fold turns crisp from the top down, together with the light running along it
+  float hlz = hlA * smoothstep(hlTop - 20.0, hlTop + 20.0, ry) * (1.0 - smoothstep(hlBot - 20.0, hlBot + 20.0, ry));
+  float shp = max(1.0 - clamp(CW / 8.0, 0.0, 1.0), hlz);
   c -= shp * min(14.0, 5.0 + max(0.0, ry - 160.0) * 0.08);   // the crisp fold sits a little further left
   float s = rx - e, dc = rx - c, dp = rx - pe;
   float edge = min(b, 1180.0);
@@ -145,11 +147,11 @@ void main(){
   // while the fold is crisp it catches the light: a warm pale band on the lilac side, lighter orange on the other
   float dcc = dc / css;
   // the light runs down the fold: hlTop and hlBot bound the lit stretch as it travels
-  float hl = shp * hlA * smoothstep(hlTop - 20.0, hlTop + 20.0, ry) * (1.0 - smoothstep(hlBot - 20.0, hlBot + 20.0, ry));
+  float hl = shp * hlz;
   vec3 hcol = mix(vec3(255.0, 214.0, 240.0), vec3(254.0, 210.0, 155.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
   col = mix(col, hcol, 0.95 * hl * (1.0 - smoothstep(2.0, 4.0, -dcc)) * (1.0 - step(0.0, dc)));
   org += vec3(0.0, 26.0, 45.0) / 255.0 * hl * (1.0 - smoothstep(0.0, 4.0, dcc));
-  float cw = max(CW * CWK, aa);
+  float cw = max(CW * CWK * (1.0 - hlz), aa);
   col = mix(col, org, smoothstep(-cw, cw, dc) * (1.0 - smoothstep(-aa, aa, rx - rl)));
 
   // second sheet beyond the ribbon, with a darker line just past the ribbon
@@ -302,7 +304,7 @@ void main(){
     for (let i = 1; i < HB.length; i++) if (hu <= HB[i][0]) { const [a0, b0] = HB[i - 1], [a1, b1] = HB[i]; hb = b0 + (b1 - b0) * (hu - a0) / (a1 - a0); break; }
     gl.uniform1f(U.hlBot, hb);
     gl.uniform1f(U.hlTop, Math.max(0, hu - 3.9) * 170);
-    gl.uniform1f(U.hlA, 1 - sstep(5.3, 6.3, hu));
+    gl.uniform1f(U.hlA, sstep(0, 0.6, hu) * (1 - sstep(5.3, 6.3, hu)));
   }
   const U = {};
   ["res", "t", "hc", "amap", "pxs", "tab", "pal", "GD", "RB", "TH", "pxs2", "CW", "gl0", "gl1", "glA", "glTop", "glB", "hlTop", "hlBot", "hlA"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
