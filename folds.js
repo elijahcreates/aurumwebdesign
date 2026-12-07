@@ -367,8 +367,13 @@ void main(){
     gl.uniform1f(U.t, T);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  // the motion plays through the recorded 29.3 s, then glides back again, easing at each turn
-  const fold = (time) => { const u = ((time % (2 * LT)) + 2 * LT) % (2 * LT); return u < LT ? u : 2 * LT - u; };
+  // the motion plays through the recorded 29.3 s, then glides back again. The recording is still
+  // moving briskly at both ends, so near each turn playback eases down to RM of its speed over TD
+  // seconds: the sheets slow and swing back like a pendulum instead of braking hard at the last moment
+  const TD = 3, RM = 0.45, LH = LT + TD * (1 - RM);
+  const G = (x) => { const u = x / TD; return RM * x + (1 - RM) * TD * (u * u * u - u * u * u * u / 2); };
+  const ease = (s) => s < TD ? G(s) : s > LH - TD ? LT - G(LH - s) : G(TD) + s - TD;
+  const fold = (time) => { const u = ((time % (2 * LH)) + 2 * LH) % (2 * LH); return ease(u < LH ? u : 2 * LH - u); };
   function draw(time) { last = time; drawAt(fold(time)); }
   // only touch the canvas when its size really changes (scrolling on phones fires resize)
   const resize = () => {
@@ -403,7 +408,8 @@ void main(){
 
   let visible = true;
   if ("IntersectionObserver" in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas);
-  const T0 = 1; // start of the cycle
+  // start of the cycle: the same opening frame as before, 1 s into the recording
+  let T0 = 0; for (let lo = 0, hi = TD, k = 0; k < 40; k++) { T0 = (lo + hi) / 2; if (ease(T0) < 1) lo = T0; else hi = T0; }
   const start = performance.now();
   const loop = (now) => {
     if (visible && !document.hidden) draw(T0 + (now - start) / 1000);
