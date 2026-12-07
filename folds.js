@@ -356,15 +356,17 @@ void main(){
 
   const hero = canvas.parentElement;
   let cw = 0, ch = 0, hcCss = 0, last = 1;
-  function draw(time) {
-    last = time;
+  function drawAt(T) {
     if (!palReady) return;
-    fill(time);
-    paint(time);
-    crease(time);
-    gl.uniform1f(U.t, time);
+    fill(T);
+    paint(T);
+    crease(T);
+    gl.uniform1f(U.t, T);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
+  // the motion glides through its 15 s, eases to a stop and glides back, so every
+  // moment on screen is one the measurements actually cover
+  function draw(time) { last = time; drawAt(fold(time)); }
   // only touch the canvas when its size really changes (scrolling on phones fires resize)
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -389,7 +391,7 @@ void main(){
     gl.uniform2f(U.amap, 1 - span, span);
     draw(last);
   };
-  window.__folds = { draw };
+  window.__folds = { draw, drawAt };
 
   resize();
   addEventListener("resize", resize);
