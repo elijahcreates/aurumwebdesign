@@ -114,7 +114,7 @@ void main(){
   float b = max(max(Bx(ry), L(7.0, ry)), max(L(8.0, ry), pe));
   rl -= RLS;   // the ribbon's edge sits a touch left of the traced line
   // nothing to draw left of the sheet or below the bottom line: skip the costly work there
-  if ((rx < e - 2.0 * aa && rx < rl - 2.0 * aa) || py > hc + 1.0) { gl_FragColor = vec4(0.0); return; }
+  if ((rx < e - 2.0 * aa && rx < rl - 2.0 * aa) || py > hc + 1.0 || (rx > b + 2.0 * aa && ry < 420.0)) { gl_FragColor = vec4(0.0); return; }
   // the fold turns crisp from the top down, together with the light running along it
   // ...and softens again where it runs in under the ribbon
   float nearR = smoothstep(30.0, 150.0, rl - c);
@@ -125,104 +125,119 @@ void main(){
   float edge = min(b, 1180.0);
   float ds = max(s, 0.0) / css, drl = (rx - rl) / css, drr = (rx - rr) / css, dpe = dp / css, db = (b - rx) / css;
 
-  // main sheet, from its slanted edge to the fold (or to the ribbon lower down); its colour
-  // runs on into the orange through the soft fold at c
-  float wS = min(c, rl) - e;
-  vec3 col = P(0.0, clamp(s, min(GD, 0.5 * wS), wS - max(shp * min(16.0, 0.5 * wS), min(6.0, 0.25 * wS))) / max(wS, 1.0), ry);   // flat right up to the ribbon
-  // one set of threads runs through the lilac sheet and the orange: about 57 degrees on the
-  // lilac side, bending to 46 degrees across the fold, so they read as one continuous silk
-  float sc = Cx(150.0);
-  float wq = smoothstep(-50.0, 30.0, rx - c);
-  float tha = radians(mix(57.0, 49.0, smoothstep(150.0, 420.0, ry)));
-  vec2 pp = vec2(rx - sc, ry - 150.0);
-  // the threads turn across the fold: draw them at both angles and blend the results, since blending
-  // the angle itself would squeeze and stretch them into a moire of broad wavy bands
-  float acA = dot(vec2(sin(tha), -cos(tha)), pp), acB = dot(vec2(0.719, -0.695), pp);
-  float nth;
-  if (wq <= 0.0) nth = threads(acA / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
-                           mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
-                           WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c)));
-  else if (wq >= 1.0) nth = threads(acB / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
-                           mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
-                           WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c)));
-  else nth = mix(threads(acA / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
-                           mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
-                           WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c))), threads(acB / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
-                           mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
-                           WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c))), wq) / sqrt(wq * wq + (1.0 - wq) * (1.0 - wq));
-  nth *= TH;
-  col = mix(tex(col, nth), col + nth * OTH, wq);
-  // a crease that slides down across the sheet: a light band on its upper side, deeper colour past it
-  float dg = rx - (gl0 + gl1 * (ry - 400.0));
-  float gA = glA * smoothstep(glTop - 30.0, glTop + 10.0, ry);
-  // a hairline spike, a faint step on its upper side and a soft glow fading out below it
-  float gaw = max(aa, 0.5);
-  float gpk = exp(-dg * dg / (0.25 + gaw * gaw));
-  float gpl = smoothstep(-6.0, -4.5, dg) * (1.0 - smoothstep(-1.0, 0.0, dg));
-  float grt = exp(-max(dg, 0.0) * max(dg, 0.0) / 17.6) * smoothstep(-gaw, gaw, dg);
-  float gpf = gA * max(max(GPL * gpl, GPK * gpk), GRT * grt);
-  col.g *= 1.0 + gpf;
-  col.b *= 1.0 + GBB * gpf;
-  // around it, as on Stripe's: a soft glow that rises toward the line, a bluer upper side and a deeper tone below
-  float gbr = smoothstep(6.0, 14.0, dg) * (1.0 - smoothstep(24.0, 40.0, dg));
-  float gq = (dg + 1.0) / (dg < -1.0 ? 6.5 : 7.5), gu = (dg + 9.0) / 6.0;
-  col.g *= 1.0 + gA * (GLG * exp(-gq * gq) - GDG * gbr);
-  col.b *= 1.0 + gA * (GLB * exp(-gu * gu) - GDB * gbr);
-  col += (vec3(16.0, 6.0, 0.0) * exp(-ds / 2.5) + vec3(0.0, 7.0, -35.0) * exp(-ds / 0.6)) / 255.0;
-
-  // orange sheet beyond the fold
-  float wO = rl - c;
-  vec3 org = P(1.0, clamp(dc, shp * min(6.0, 0.5 * wO), wO - min(GD, 0.5 * wO)) / max(wO, 30.0), ry);   // never squeeze the colours into a sliver where the fold meets the ribbon
-  // on the orange the threads shift the hue (yellower or redder) rather than the brightness
-  org = org + nth * OTH;
-  // while the fold is crisp it catches the light: a warm pale band on the lilac side, lighter orange on the other
-  float dcc = dc / css;
-  // the light runs down the fold: hlTop and hlBot bound the lit stretch as it travels
-  float hl = shp * hlz;
-  vec3 hcol = mix(vec3(255.0, 214.0, 240.0), vec3(254.0, 210.0, 155.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
-  col = mix(col, hcol, 0.95 * hl * (1.0 - smoothstep(2.0, 4.0, -dcc)) * (1.0 - step(0.0, dc)));
-  org += vec3(0.0, 26.0, 45.0) / 255.0 * hl * (1.0 - smoothstep(0.0, 4.0, dcc));
-  float cw = max(CW * CWK * (1.0 - hlz), aa);
-  col = mix(col, org, smoothstep(-cw, cw, dc) * (1.0 - smoothstep(-aa, aa, rx - rl)));
-  // a hairline shadow one screen pixel wide just outside the ribbon's edge: a touch less red, a lot less blue
-  float dpx = dax * 1180.0, dsh = (rl - rx) / dpx - 0.5;
-  col *= mix(vec3(1.0), mix(vec3(0.93, 1.03, 0.78), vec3(0.97, 1.0, 1.25), (1.0 - smoothstep(-6.0, 6.0, c - rl)) * (1.0 - smoothstep(280.0, 340.0, ry))), exp(-dsh * dsh / 0.18) * step(0.0, rl - rx + 0.5 * dpx));
-  // a thin yellow glow on the sheet just left of the ribbon's edge
-  float dlr = min(rx - rl, 0.0);
-  col.g += YG / 255.0 * exp(-dlr * dlr / (2.0 * YS * YS));
-
-  // second sheet beyond the ribbon, with a darker line just past the ribbon
-  vec3 rs = Q(4.0, dp, edge - pe, ry);
-  rs = tex(rs, TH * threads(dp / css, ry / css, 5.0, vec4(0.02, 0.03, 0.028, 0.0), vec3(0.022, 0.02, 0.004), 0.0));
+  // each layer is only worked out where it can be seen: identical picture, far less GPU work
+  float wdp = smoothstep(-aa, aa, dp);
+  float wR = max(wdp, smoothstep(-aa, aa, rx - rl));
   // how clearly the ribbon's pink edge shows against the sheet behind: plain early in the swing, melting away later
   float pst = clamp(L(9.0, ry) / 100.0, 0.0, 1.0);
-  rs += vec3(-8.0, 8.0, -45.0) / 255.0 * min(1.0, exp(-(dpe - 0.5) / 0.7)) * pst;
-  rs += vec3(-40.0, 6.0, -20.0) / 255.0 * rim(db, 0.0, 0.9) * (1.0 - step(420.0, ry));
-  // a fine violet crease across the purple sheet during the first part of each swing
-  float dh = rx - Vx(ry), hw = max(0.8 * aa, 0.3);
-  float hg = hA * exp(-dh * dh / (2.0 * hw * hw)) * (0.35 / hw) * smoothstep(150.0, 200.0, ry) * (1.0 - smoothstep(570.0, 610.0, ry))
-           * smoothstep(pe + 2.0, pe + 6.0, rx) * (1.0 - smoothstep(edge - 6.0, edge - 2.0, rx));
-  rs += vec3(20.0, 19.0, 11.0) / 255.0 * hg * mix(1.0, 1.6, smoothstep(420.0, 470.0, ry));
-  float wdp = smoothstep(-aa, aa, dp);
+  vec3 col = vec3(0.0);
+  float nth = 0.0;
+  if (wR < 1.0) {
+    // main sheet, from its slanted edge to the fold (or to the ribbon lower down); its colour
+    // runs on into the orange through the soft fold at c
+    float wS = min(c, rl) - e;
+    col = P(0.0, clamp(s, min(GD, 0.5 * wS), wS - max(shp * min(16.0, 0.5 * wS), min(6.0, 0.25 * wS))) / max(wS, 1.0), ry);   // flat right up to the ribbon
+    // one set of threads runs through the lilac sheet and the orange: about 57 degrees on the
+    // lilac side, bending to 46 degrees across the fold, so they read as one continuous silk
+    float sc = Cx(150.0);
+    float wq = smoothstep(-50.0, 30.0, rx - c);
+    float tha = radians(mix(57.0, 49.0, smoothstep(150.0, 420.0, ry)));
+    vec2 pp = vec2(rx - sc, ry - 150.0);
+    // the threads turn across the fold: draw them at both angles and blend the results, since blending
+    // the angle itself would squeeze and stretch them into a moire of broad wavy bands
+    float acA = dot(vec2(sin(tha), -cos(tha)), pp), acB = dot(vec2(0.719, -0.695), pp);
+  
+    if (wq <= 0.0) nth = threads(acA / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
+                             mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
+                             WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c)));
+    else if (wq >= 1.0) nth = threads(acB / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
+                             mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
+                             WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c)));
+    else nth = mix(threads(acA / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
+                             mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
+                             WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c))), threads(acB / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
+                             mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
+                             WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c))), wq) / sqrt(wq * wq + (1.0 - wq) * (1.0 - wq));
+    nth *= TH;
+    col = mix(tex(col, nth), col + nth * OTH, wq);
+    // a crease that slides down across the sheet: a light band on its upper side, deeper colour past it
+    float dg = rx - (gl0 + gl1 * (ry - 400.0));
+    float gA = glA * smoothstep(glTop - 30.0, glTop + 10.0, ry);
+    // a hairline spike, a faint step on its upper side and a soft glow fading out below it
+    float gaw = max(aa, 0.5);
+    float gpk = exp(-dg * dg / (0.25 + gaw * gaw));
+    float gpl = smoothstep(-6.0, -4.5, dg) * (1.0 - smoothstep(-1.0, 0.0, dg));
+    float grt = exp(-max(dg, 0.0) * max(dg, 0.0) / 17.6) * smoothstep(-gaw, gaw, dg);
+    float gpf = gA * max(max(GPL * gpl, GPK * gpk), GRT * grt);
+    col.g *= 1.0 + gpf;
+    col.b *= 1.0 + GBB * gpf;
+    // around it, as on Stripe's: a soft glow that rises toward the line, a bluer upper side and a deeper tone below
+    float gbr = smoothstep(6.0, 14.0, dg) * (1.0 - smoothstep(24.0, 40.0, dg));
+    float gq = (dg + 1.0) / (dg < -1.0 ? 6.5 : 7.5), gu = (dg + 9.0) / 6.0;
+    col.g *= 1.0 + gA * (GLG * exp(-gq * gq) - GDG * gbr);
+    col.b *= 1.0 + gA * (GLB * exp(-gu * gu) - GDB * gbr);
+    col += (vec3(16.0, 6.0, 0.0) * exp(-ds / 2.5) + vec3(0.0, 7.0, -35.0) * exp(-ds / 0.6)) / 255.0;
 
-  // the ribbon in front: peach from its left edge to rr, then its pink side out to pe
-  vec3 pch = Q(2.0, rx - rl, rr - rl, ry);
-  pch = tex(pch, TH * mix(1.0, PKL, smoothstep(PK0, PK1, ry)) * threads((rx - rl) / css, ry / css, 9.0, vec4(0.018 * PF0, 0.021 * PF0, vec2(0.032, 0.042) * mix(PM0, PM1, smoothstep(100.0, 500.0, ry))), vec3(0.0, 0.033 * mix(0.4, 1.0, smoothstep(100.0, 400.0, ry)), 0.009), -0.4));
-  pch.b += RBB / 255.0 * mix(0.4, 1.0, smoothstep(280.0, 380.0, ry)) * (1.0 - smoothstep(RB0, RB1, rx - rl));
-  pch.g -= RBG / 255.0 * (1.0 - smoothstep(4.0, 6.0, rx - rl));
-  pch.g += 12.0 / 255.0 * (1.0 - smoothstep(0.3, 1.0, rx - rl));   // the edge itself catches a little light
-  // where the ribbon's inner band is narrow (toward its foot) its line is only a soft sheen, not an edge
-  float hardR = smoothstep(RW0, RW1, rr - rl);
-  pch.b += 23.0 / 255.0 * rim(-drr, 0.3, 1.2).x * smoothstep(1.0, 4.0, rr - rl) * hardR;
-  // lower down, the pink side's shading is held at fixed distances from its inner line, so its sheen stays put
-  float pwq = smoothstep(PW0, PW1, ry);
-  vec3 pnk = Q(3.0, rx - rr, mix(pe - rr, PWW, pwq), ry);
-  pnk = tex(pnk, TH * mix(1.0, NKL, smoothstep(PK0, PK1, ry)) * threads((rx - rr) / css, ry / css, 11.0, vec4(0.014, 0.012, 0.016 * NM, NW * mix(1.0, 2.0, smoothstep(200.0, 500.0, ry))), vec3(0.022, 0.02, 0.01), 0.6));
-  pnk.g += 17.0 / 255.0 * exp(-drr * drr / 4.0) * smoothstep(1.0, 4.0, rr - rl) * hardR;
-  pnk.b += 30.0 / 255.0 * rim(-dpe, 0.2, 1.2).x * pst;
-  float rbw = mix(RSW, RB, hardR);
-  vec3 rib = mix(pch, pnk, smoothstep(rr - rbw, rr + rbw, rx));
-  col = mix(col, mix(rib, rs, wdp), max(wdp, smoothstep(-aa, aa, rx - rl)));
+    // orange sheet beyond the fold
+    float wO = rl - c;
+    vec3 org = P(1.0, clamp(dc, shp * min(6.0, 0.5 * wO), wO - min(GD, 0.5 * wO)) / max(wO, 30.0), ry);   // never squeeze the colours into a sliver where the fold meets the ribbon
+    // on the orange the threads shift the hue (yellower or redder) rather than the brightness
+    org = org + nth * OTH;
+    // while the fold is crisp it catches the light: a warm pale band on the lilac side, lighter orange on the other
+    float dcc = dc / css;
+    // the light runs down the fold: hlTop and hlBot bound the lit stretch as it travels
+    float hl = shp * hlz;
+    vec3 hcol = mix(vec3(255.0, 214.0, 240.0), vec3(254.0, 210.0, 155.0), 1.0 - smoothstep(0.5, 2.0, -dcc)) / 255.0;
+    col = mix(col, hcol, 0.95 * hl * (1.0 - smoothstep(2.0, 4.0, -dcc)) * (1.0 - step(0.0, dc)));
+    org += vec3(0.0, 26.0, 45.0) / 255.0 * hl * (1.0 - smoothstep(0.0, 4.0, dcc));
+    float cw = max(CW * CWK * (1.0 - hlz), aa);
+    col = mix(col, org, smoothstep(-cw, cw, dc) * (1.0 - smoothstep(-aa, aa, rx - rl)));
+    // a hairline shadow one screen pixel wide just outside the ribbon's edge: a touch less red, a lot less blue
+    float dpx = dax * 1180.0, dsh = (rl - rx) / dpx - 0.5;
+    col *= mix(vec3(1.0), mix(vec3(0.93, 1.03, 0.78), vec3(0.97, 1.0, 1.25), (1.0 - smoothstep(-6.0, 6.0, c - rl)) * (1.0 - smoothstep(280.0, 340.0, ry))), exp(-dsh * dsh / 0.18) * step(0.0, rl - rx + 0.5 * dpx));
+    // a thin yellow glow on the sheet just left of the ribbon's edge
+    float dlr = min(rx - rl, 0.0);
+    col.g += YG / 255.0 * exp(-dlr * dlr / (2.0 * YS * YS));
+  }
+  if (wR > 0.0) {
+    vec3 rs = vec3(0.0), rib = vec3(0.0);
+    if (wdp > 0.0) {
+      rs = Q(4.0, dp, edge - pe, ry);
+      rs = tex(rs, TH * threads(dp / css, ry / css, 5.0, vec4(0.02, 0.03, 0.028, 0.0), vec3(0.022, 0.02, 0.004), 0.0));
+      rs += vec3(-8.0, 8.0, -45.0) / 255.0 * min(1.0, exp(-(dpe - 0.5) / 0.7)) * pst;
+      rs += vec3(-40.0, 6.0, -20.0) / 255.0 * rim(db, 0.0, 0.9) * (1.0 - step(420.0, ry));
+      // a fine violet crease across the purple sheet during the first part of each swing
+      float dh = rx - Vx(ry), hw = max(0.8 * aa, 0.3);
+      float hg = hA * exp(-dh * dh / (2.0 * hw * hw)) * (0.35 / hw) * smoothstep(150.0, 200.0, ry) * (1.0 - smoothstep(570.0, 610.0, ry))
+               * smoothstep(pe + 2.0, pe + 6.0, rx) * (1.0 - smoothstep(edge - 6.0, edge - 2.0, rx));
+      rs += vec3(20.0, 19.0, 11.0) / 255.0 * hg * mix(1.0, 1.6, smoothstep(420.0, 470.0, ry));
+    }
+    if (wdp < 1.0) {
+      float hardR = smoothstep(RW0, RW1, rr - rl);
+      float rbw = mix(RSW, RB, hardR);
+      float tR = smoothstep(rr - rbw, rr + rbw, rx);
+      vec3 pch = vec3(0.0), pnk = vec3(0.0);
+      if (tR < 1.0) {
+        pch = Q(2.0, rx - rl, rr - rl, ry);
+        pch = tex(pch, TH * mix(1.0, PKL, smoothstep(PK0, PK1, ry)) * threads((rx - rl) / css, ry / css, 9.0, vec4(0.018 * PF0, 0.021 * PF0, vec2(0.032, 0.042) * mix(PM0, PM1, smoothstep(100.0, 500.0, ry))), vec3(0.0, 0.033 * mix(0.4, 1.0, smoothstep(100.0, 400.0, ry)), 0.009), -0.4));
+        pch.b += RBB / 255.0 * mix(0.4, 1.0, smoothstep(280.0, 380.0, ry)) * (1.0 - smoothstep(RB0, RB1, rx - rl));
+        pch.g -= RBG / 255.0 * (1.0 - smoothstep(4.0, 6.0, rx - rl));
+        pch.g += 12.0 / 255.0 * (1.0 - smoothstep(0.3, 1.0, rx - rl));   // the edge itself catches a little light
+        // where the ribbon's inner band is narrow (toward its foot) its line is only a soft sheen, not an edge
+        pch.b += 23.0 / 255.0 * rim(-drr, 0.3, 1.2).x * smoothstep(1.0, 4.0, rr - rl) * hardR;
+      }
+      if (tR > 0.0) {
+        // lower down, the pink side's shading is held at fixed distances from its inner line, so its sheen stays put
+        float pwq = smoothstep(PW0, PW1, ry);
+        pnk = Q(3.0, rx - rr, mix(pe - rr, PWW, pwq), ry);
+        pnk = tex(pnk, TH * mix(1.0, NKL, smoothstep(PK0, PK1, ry)) * threads((rx - rr) / css, ry / css, 11.0, vec4(0.014, 0.012, 0.016 * NM, NW * mix(1.0, 2.0, smoothstep(200.0, 500.0, ry))), vec3(0.022, 0.02, 0.01), 0.6));
+        pnk.g += 17.0 / 255.0 * exp(-drr * drr / 4.0) * smoothstep(1.0, 4.0, rr - rl) * hardR;
+        pnk.b += 30.0 / 255.0 * rim(-dpe, 0.2, 1.2).x * pst;
+      }
+      rib = mix(pch, pnk, tR);
+    }
+    col = mix(col, mix(rib, rs, wdp), wR);
+  }
 
   // coverage: right of the main edge or of the ribbon, inside the right edge, above the bottom line
   float a = max(smoothstep(-aa, aa, s), smoothstep(-aa, aa, rx - rl));
