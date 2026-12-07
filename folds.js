@@ -77,10 +77,11 @@ uniform float RB;
 uniform float TH;
 uniform float CW;
 uniform float gl0, gl1, glA, glTop, glB, hlTop, hlBot, hlA;
-const vec4 WL = vec4(0.03, 0.05, 0.07, 0.04), WO = vec4(0.05, 0.07, 0.19, 0.16);
-const vec3 WO2 = vec3(0.05, 0.02, 0.004);
+const vec4 WL = vec4(0.03, 0.05, 0.07, 0.04), WO = vec4(0.09, 0.10, 0.18, 0.13);
+const vec3 WL2 = vec3(0.05, 0.03, 0.0);
+const vec3 WO2 = vec3(0.03, 0.012, 0.003);
 const float CWK = 2.0;
-const float WLB = 1.4, SK0 = -70.0;
+const float WLT = 0.78, WLB = 0.6, SK0 = -70.0;
 const float WQ0 = -60.0, WQ1 = -5.0;
 const float SKL = -0.6, SKO = 0.15, ORMP = 0.45;
 const vec3 OTH = vec3(0.31, 0.81, 0.43);
@@ -133,8 +134,8 @@ void main(){
   vec2 pp = vec2(rx - sc, ry - 150.0);
   float acr = mix(dot(vec2(sin(tha), -cos(tha)), pp), dot(vec2(0.719, -0.695), pp), wq);
   float nth = TH * threads(acr / css, (0.695 * rx + 0.719 * ry) / css, 3.0,
-                           mix(WL * mix(1.0, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
-                           WO2 * smoothstep(-12.0, 8.0, rx - c), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c)));
+                           mix(WL * mix(WLT, WLB, smoothstep(200.0, 400.0, ry)), WO, smoothstep(WQ0, WQ1, rx - c)) * mix(1.0, mix(ORMP, 1.0, smoothstep(0.0, 40.0, rx - c)), step(0.0, rx - c)),
+                           WO2 * smoothstep(-12.0, 8.0, rx - c) + WL2 * smoothstep(250.0, 450.0, ry) * (1.0 - smoothstep(-12.0, 8.0, rx - c)), mix(SKL, SKO, smoothstep(SK0, SK0 + 40.0, rx - c)));
   col = mix(tex(col, nth), col + nth * OTH, wq);
   // a crease that slides down across the sheet: a light band on its upper side, deeper colour past it
   float dg = rx - (gl0 + gl1 * (ry - 400.0));
