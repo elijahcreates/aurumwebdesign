@@ -44,6 +44,10 @@ void shape(float Y, out float e, out float c, out float F, out float Lf, out flo
   B = 1091.9 + y * (40.7 + 213.3 * y) + 2500.0 * max(0.0, y - 0.45) * max(0.0, y - 0.45);
   pe = F + R; float kb = clamp(0.5 + (B - pe) / 40.0, 0.0, 1.0);
   B = mix(pe, B, kb) + 20.0 * kb * (1.0 - kb);
+  // keep the crease well left of the curl, so the curl and its lower end are always orange, never pink
+  c = min(c, F - Lf - 45.0 + 15.0 * smoothstep(0.0, 300.0, Y));
+  // near the bottom the left edge would pass the curl and poke out to its right: stop it at the curl
+  e = min(e, F - 2.0);
 }
 `;
   const COMMON = `
