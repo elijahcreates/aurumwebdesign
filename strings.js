@@ -52,7 +52,7 @@
     const sq = 1;                      // phones get a slimmer band
     const lw = Math.max(0.7, Math.min(1.15, W / 1300));
     // the pinch drifts slowly and the band breathes
-    const px = 0.5 + 0.02 * Math.sin(t * 0.21);   // the pinch sits in the middle, under the buttons
+    const px = 0.42 + 0.03 * Math.sin(t * 0.21);
     for (let i = 0; i < N; i++) {
       const f = i / (N - 1);                            // 0 on the peach edge, 1 on the violet edge
       for (let k = 0; k <= SEG; k++) {
@@ -65,7 +65,7 @@
         const y = 0.5 + (m - 0.5) * sq + (f - 0.5) * (b - a) * sq * breathe + swell;
         // a fine shiver travelling along each string
         const q = (1.2 * Math.sin(u * 36 - t * 3.0 + i * 0.41) + 0.7 * Math.sin(u * 21 + t * 2.1 + i * 0.83)) * Math.sin(u * Math.PI);
-        xs[k] = W * (0.03 + 0.94 * u); ys[k] = TOP + (H - TOP - 10) * (y - 0.02) / 0.74 + q;
+        xs[k] = W * (0.03 + 0.95 * u); ys[k] = TOP + (H - TOP - 10) * (y - 0.02) / 0.74 + q;
       }
       const g = ctx.createLinearGradient(xs[0], 0, xs[SEG], 0);
       const pe = 1 - sm(0.12, 0.38, f);                 // peach strands near E1, violet beyond
