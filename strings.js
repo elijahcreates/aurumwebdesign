@@ -48,7 +48,7 @@
         const x = -0.05 * W + u * 1.1 * W;
         // the band's centre: low on the left, rising to the right, with a slow swell
         const rise = 1 / (1 + Math.exp(-(u - 0.62) * 7));
-        const cy = H * (0.78 - 0.34 * rise) + H * 0.035 * Math.sin(u * 4.2 - t * 0.35) + H * 0.02 * Math.sin(u * 7.1 + t * 0.23);
+        const cy = H * (0.62 - 0.34 * rise) + H * 0.035 * Math.sin(u * 4.2 - t * 0.35) + H * 0.02 * Math.sin(u * 7.1 + t * 0.23);
         // the twist: the band turns about its centre line, narrowing to a pinch and opening again
         const ph = (u - 0.47) * 3.0 + 1.5708 + 0.3 * Math.sin(t * 0.18) + 0.25 * Math.sin(u * 2.3 - t * 0.27);
         const wid = amp * (0.3 + 0.7 * rise) * Math.cos(ph);
