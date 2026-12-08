@@ -122,6 +122,10 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* Final call to action */
 .cta { position: relative; overflow: hidden; padding: 130px 0; background: var(--navy); color: #fff; text-align: center; }
 .cta-in { display: flex; flex-direction: column; align-items: center; }
+/* a giant backlit "Aurum" behind the strings: deep navy letters, a thin gold rim and a warm halo */
+.cta-word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; user-select: none;
+  font-family: "Lexend", var(--sans); font-weight: 500; font-size: 29vw; letter-spacing: -0.02em; line-height: 1; color: #061a30; opacity: 0.75;
+  text-shadow: 0 0 0.003em #ffd77a, 0 0 0.006em #ffc552, 0 0 0.014em #f7b234, 0 0 0.04em rgba(247, 176, 52, 0.55), 0 0 0.12em rgba(236, 150, 30, 0.25); }
 .strings { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .cta-in { position: relative; }
 .cta h2 { max-width: 14ch; color: #fff; }
