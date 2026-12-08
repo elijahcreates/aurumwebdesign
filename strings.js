@@ -33,6 +33,9 @@
 
   const xs = new Float32Array(SEG + 1), ys = new Float32Array(SEG + 1), zs = new Float32Array(SEG + 1);
   let last = 0;
+  // the band's width along its length: the left side about 70% wider than before, both ends flaring out,
+  // and the twist (below) still narrowing it to a pinch in the middle
+  const env = (u, rise) => (0.53 + 0.47 * rise) * (1 + 0.35 * Math.exp(-u / 0.14) + 0.25 * Math.exp(-(1 - u) / 0.14));
   function draw(t) {
     last = t;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -41,6 +44,26 @@
     const narrow = W < 700;
     const amp = H * (narrow ? 0.2 : 0.3);           // half-width of the band where it is widest
     const lw = Math.max(0.7, Math.min(1.2, W / 1300));
+    // a soft blue glow around the ribbon, for depth: the band's outline, filled faintly and blurred
+    const cxs = [], top = [], bot = [];
+    for (let k = 0; k <= SEG; k += 2) {
+      const u = k / SEG, x = -0.05 * W + u * 1.1 * W;
+      const rise = 1 / (1 + Math.exp(-(u - 0.62) * 7));
+      const cy = H * (0.62 - 0.34 * rise) + H * 0.035 * Math.sin(u * 4.2 - t * 0.35) + H * 0.02 * Math.sin(u * 7.1 + t * 0.23);
+      const ph = (u - 0.47) * 3.0 + 1.5708 + 0.3 * Math.sin(t * 0.18) + 0.25 * Math.sin(u * 2.3 - t * 0.27);
+      const hw = Math.abs(amp * env(u, rise) * Math.cos(ph)) + 3;
+      cxs.push(x); top.push(cy - hw); bot.push(cy + hw);
+    }
+    const gg = ctx.createLinearGradient(0, 0, W, 0);
+    gg.addColorStop(0, "rgba(70,140,255,0)"); gg.addColorStop(0.15, "rgba(70,140,255,0.10)");
+    gg.addColorStop(0.85, "rgba(120,170,255,0.08)"); gg.addColorStop(1, "rgba(120,170,255,0)");
+    ctx.save();
+    ctx.fillStyle = gg; ctx.shadowColor = "rgba(80,150,255,0.45)"; ctx.shadowBlur = Math.max(18, H * 0.06);
+    ctx.beginPath(); ctx.moveTo(cxs[0], top[0]);
+    for (let k = 1; k < cxs.length; k++) ctx.lineTo(cxs[k], top[k]);
+    for (let k = cxs.length - 1; k >= 0; k--) ctx.lineTo(cxs[k], bot[k]);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
     for (let i = 0; i < N; i++) {
       const s = (i / (N - 1)) * 2 - 1;                  // place across the band, -1..1
       for (let k = 0; k <= SEG; k++) {
@@ -51,7 +74,7 @@
         const cy = H * (0.62 - 0.34 * rise) + H * 0.035 * Math.sin(u * 4.2 - t * 0.35) + H * 0.02 * Math.sin(u * 7.1 + t * 0.23);
         // the twist: the band turns about its centre line, narrowing to a pinch and opening again
         const ph = (u - 0.47) * 3.0 + 1.5708 + 0.3 * Math.sin(t * 0.18) + 0.25 * Math.sin(u * 2.3 - t * 0.27);
-        const wid = amp * (0.3 + 0.7 * rise) * Math.cos(ph);
+        const wid = amp * env(u, rise) * Math.cos(ph);
         // a fine shiver travelling along each string
         const q = 1.3 * Math.sin(u * 38 - t * 3.1 + i * 0.37) * Math.sin(u * Math.PI) + 0.8 * Math.sin(u * 23 + t * 2.2 + i * 0.9) * Math.sin(u * Math.PI);
         xs[k] = x; ys[k] = cy + s * wid + q; zs[k] = Math.sin(ph) * s;
