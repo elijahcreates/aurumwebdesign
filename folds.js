@@ -121,22 +121,9 @@ void main(){
   vec3 n = vec3(0.0, 0.0, 1.0);
   if (a.x < 0.5) {
     // flat, with a soft crease: the orange side tips gently away from the light
-    float Rt = (66.0 + 24.0 * sin(0.21 * t + 0.6)) * (1.0 - smoothstep(40.0, 360.0, Y));
-    float e1 = e - 2.14159265 * Rt;           // extra sheet that rolls away, so the visible edge stays put
-    float Xm = mix(e1 - 2.0, F, pow(a.y, 1.6)); w = Xm - F; X = Xm;
+    X = mix(e - 2.0, F, a.y); w = X - F;
     float k = smoothstep(c - 14.0, c + 14.0, X);
-    // the middle of the sheet swells gently towards us, so it pops out rather than sinking in
-    float tt = clamp((Xm - e) / max(F - e, 1.0), 0.0, 1.0);
-    z = 26.0 * sin(3.14159265 * tt) * smoothstep(0.0, 0.25, tt);
-    n = normalize(vec3(0.42 * k - 0.45 * cos(3.14159265 * tt), 0.0, 1.0));
-    // the top left of the sheet keeps rolling over backwards, curling away behind its own top edge
-    float d = Xm - e1;
-    if (Rt > 0.5 && d < 3.14159265 * Rt) {
-      float ph = 3.14159265 - d / Rt;
-      X = e1 + 3.14159265 * Rt - Rt * sin(ph);
-      z = z - Rt * (1.0 - cos(ph));
-      n = vec3(-sin(ph), 0.0, cos(ph));
-    }
+    n = normalize(vec3(0.42 * k, 0.0, 1.0));
   } else if (a.x < 1.5) {
     float ph = a.y * 3.14159265;              // round the curl
     X = F + R * sin(ph); z = R * (1.0 - cos(ph)); w = R * ph;
@@ -214,15 +201,6 @@ void main(){
     }
     col += vec3(16.0, 6.0, 0.0) / 255.0 * exp(-max(Xs - e, 0.0) / css / 2.5);   // a warm glint right at the edge
     col *= 0.94 + 0.08 * dif;
-    // the swell: brightest along the middle of the sheet, softly shaded towards its edges
-    float pop = sin(3.14159265 * clamp((Xs - e) / max(F - e, 1.0), 0.0, 1.0));
-    col *= 0.93 + 0.11 * pop;
-    col += 0.05 * pow(pop, 8.0);
-    // where the top left rolls away from us it falls into shade
-    float rn = -n.x, rk = smoothstep(0.42, 1.0, rn);
-    col = mix(col, col * vec3(0.55, 0.55, 0.85), rk);                    // turning away into shade
-    float hq = (rn - 0.62) / 0.13;
-    col += vec3(0.2, 0.2, 0.24) * exp(-hq * hq) * step(0.42, rn);       // a band of light round the roll   // a thin light along the rolled-over lip
   } else {
     // the other side of the silk: peach where it lies flat, pink as it rounds over, violet as it turns away
     float m = vLf + 3.14159265 * vR - vW;                 // distance from the ribbon's free edge
@@ -272,7 +250,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
   // the mesh: rows down the hero, and across each row the flat part, the curl and the folded-back part
-  const NY = 220, COLS = [[0, 96], [1, 64], [2, 12]];
+  const NY = 220, COLS = [[0, 48], [1, 64], [2, 12]];
   const cols = [];
   COLS.forEach(([k, n]) => { for (let j = 0; j <= n; j++) cols.push([k, j / n]); });
   const NC = cols.length, verts = new Float32Array(NC * (NY + 1) * 3);
