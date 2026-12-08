@@ -1,6 +1,6 @@
 // A ribbon of fine glowing strings (written from scratch) for the closing call to action.
 // Each string is a smooth curve; together they form a band that twists through a narrow
-// pinch and fans out again, warm orange on the left, pink in the middle, violet on the
+// pinch and fans out again, icy blue on the left fading into soft silver-white on the
 // right. A slow swell moves the whole band and a fine shiver runs along every string.
 (() => {
   "use strict";
@@ -13,8 +13,8 @@
 
   const N = 96;            // strings
   const SEG = 90;          // points along each string
-  // colour along the band: [position 0..1, r, g, b]
-  const STOPS = [[0, 255, 150, 70], [0.3, 255, 96, 150], [0.55, 236, 72, 230], [0.8, 150, 90, 255], [1, 110, 100, 255]];
+  // colour along the band: [position 0..1, r, g, b]: icy blue on the left, fading into soft silver-white
+  const STOPS = [[0, 90, 170, 255], [0.3, 130, 200, 255], [0.55, 180, 222, 255], [0.8, 212, 226, 242], [1, 236, 240, 248]];
   const colAt = (u) => {
     for (let i = 1; i < STOPS.length; i++) if (u <= STOPS[i][0]) {
       const a = STOPS[i - 1], b = STOPS[i], k = (u - a[0]) / (b[0] - a[0]);
