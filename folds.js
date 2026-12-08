@@ -25,17 +25,21 @@ void shape(float Y, out float e, out float c, out float F, out float Lf, out flo
   float rl0 = 979.6 + y * (160.6 + y * (-136.1 - 48.8 * y));
   float rr0 = 1042.5 + y * (38.8 + y * (-43.3 - 63.7 * y));
   float pe0 = 1107.4 + y * (77.2 + y * (-172.3 + 24.7 * y));
-  float de = (22.0 + 18.0 * y * y) * sin(W2 * 0.93 * t + 0.9 - 1.4 * y) + (13.0 + 20.0 * y * y) * sin(W1 * t + 3.3 + 2.1 * y) + 7.0 * sin(W4 * t + 1.2 - 4.0 * y);
-  float dc = (30.0 - 18.0 * y) * sin(W1 * 1.07 * t + 2.0 - 1.1 * y) + 15.0 * sin(W3 * t + 0.5 + 2.4 * y);
+  // the sheet drifts only gently from side to side
+  float de = 0.6 * ((22.0 + 18.0 * y * y) * sin(W2 * 0.93 * t + 0.9 - 1.4 * y) + (13.0 + 20.0 * y * y) * sin(W1 * t + 3.3 + 2.1 * y)) + 4.0 * sin(W4 * t + 1.2 - 4.0 * y);
+  float dc = 0.6 * ((30.0 - 18.0 * y) * sin(W1 * 1.07 * t + 2.0 - 1.1 * y) + 15.0 * sin(W3 * t + 0.5 + 2.4 * y));
   e = e0 + de; c = c0 + dc; o = 0.5 * (de + dc);
-  float sw = 18.0 * sin(W2 * t - 1.7 * y + 0.4) + 11.0 * sin(W1 * t + 2.6 * y + 1.9) + 7.0 * sin(W3 * t - 3.3 * y + 4.1);
-  float wv1 = 0.6 * sin(W3 * t - 2.4 * y + 0.8) + 0.4 * sin(W4 * 0.8 * t + 1.9 * y + 2.7);
-  float wv2 = 0.7 * sin(W2 * 0.9 * t + 1.3 * y + 5.0) + 0.3 * sin(W4 * t - 2.1 * y + 0.2);
-  F = rr0 + sw;
-  Lf = clamp(rr0 - rl0 + 10.0 + (35.0 - 15.0 * y) * wv1, 6.0, 150.0);
-  R = clamp(pe0 - rr0 + (18.0 + 25.0 * y) * wv2, 18.0, 110.0);
+  // the ribbon turns about its own length: a slow twist runs down it, so it narrows and widens and
+  // its peach and pink sides roll into each other, while its centre barely moves
+  float th = 0.30 * t - 2.6 * y + 0.4 + 0.5 * sin(0.17 * t + 1.3 * y);
+  float cc = 0.5 * (rl0 + pe0) + 7.0 * sin(W2 * t - 1.7 * y + 0.4) + 4.0 * sin(W1 * t + 2.6 * y + 1.9);
+  float wt = (pe0 - rl0) * (0.78 + 0.32 * cos(th));
+  float rl = cc - 0.5 * wt, pe = cc + 0.5 * wt;
+  Lf = clamp(wt * (0.42 + 0.3 * sin(th)), 6.0, wt - 20.0);
+  F = rl + Lf;
+  R = max(pe - F, 18.0);
   B = 1091.9 + y * (40.7 + 213.3 * y) + 2500.0 * max(0.0, y - 0.45) * max(0.0, y - 0.45);
-  float pe = F + R, kb = clamp(0.5 + (B - pe) / 40.0, 0.0, 1.0);
+  pe = F + R; float kb = clamp(0.5 + (B - pe) / 40.0, 0.0, 1.0);
   B = mix(pe, B, kb) + 20.0 * kb * (1.0 - kb);
 }
 `;
@@ -167,8 +171,10 @@ void main(){
     org += threads(dot(vec2(0.719, -0.695), pp) / css, along, 3.0,
                    vec4(0.09, 0.10, 0.18, 0.13) * mix(0.45, 1.0, smoothstep(0.0, 40.0, Xs - c)), vec3(0.03, 0.012, 0.003)) * vec3(0.31, 0.81, 0.43);
     // a pale light along the crease on its lilac side
-    lil = mix(lil, vec3(1.0000, 0.8157, 0.9333), 0.35 * exp(-max(c - Xs, 0.0) / 3.0));
-    col = mix(lil, org, smoothstep(-3.0, 3.0, Xs - c));
+    // the lilac melts into the orange through a warm pink instead of meeting it at a hard line
+    vec3 warm = mix(vec3(0.9608, 0.5255, 0.8863), vec3(0.9922, 0.5412, 0.4157), smoothstep(-10.0, 40.0, Xs - c));
+    col = mix(lil, warm, smoothstep(-45.0, 5.0, Xs - c));
+    col = mix(col, org, smoothstep(0.0, 55.0, Xs - c));
     // every 15.2 s a fresh crease forms on the pink part of the sheet and slides down across it
     float ev = mod(t - 12.0, 15.2);
     float glA = smoothstep(2.0, 3.8, ev) * (1.0 - smoothstep(12.5, 13.8, ev)) * smoothstep(250.0 + 36.0 * max(0.0, ev - 7.0) - 30.0, 250.0 + 36.0 * max(0.0, ev - 7.0) + 10.0, Y);
