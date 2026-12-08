@@ -120,7 +120,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .faq-list p { margin: 0; padding: 0 22px 18px; color: var(--ink-2); }
 
 /* Final call to action */
-.cta { position: relative; overflow: hidden; padding: 120px 0 clamp(300px, 34vw, 480px); background: var(--navy); color: #fff; text-align: center; }
+.cta { position: relative; overflow: hidden; padding: 130px 0; background: var(--navy); color: #fff; text-align: center; }
 .cta-in { display: flex; flex-direction: column; align-items: center; }
 .strings { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .cta-in { position: relative; }
@@ -146,7 +146,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .work-grid, .price, .faq { grid-template-columns: 1fr; gap: 24px; }
   .work-wide img { aspect-ratio: 16 / 10; }
   .steps { grid-template-columns: 1fr 1fr; }
-  .cta { padding: 90px 0 280px; }
+  .cta { padding: 100px 0; }
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 18px; }
