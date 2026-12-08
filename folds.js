@@ -28,11 +28,14 @@ void shape(float Y, out float e, out float c, out float F, out float Lf, out flo
   // the sheet drifts only gently from side to side
   float de = 0.6 * ((22.0 + 18.0 * y * y) * sin(W2 * 0.93 * t + 0.9 - 1.4 * y) + (13.0 + 20.0 * y * y) * sin(W1 * t + 3.3 + 2.1 * y)) + 4.0 * sin(W4 * t + 1.2 - 4.0 * y);
   float dc = 0.6 * ((30.0 - 18.0 * y) * sin(W1 * 1.07 * t + 2.0 - 1.1 * y) + 15.0 * sin(W3 * t + 0.5 + 2.4 * y));
+  // a slow ripple rolls down the whole sheet, top to bottom, like a hand sweeping along the fold
+  float wv = (16.0 + 14.0 * y) * sin(0.62 * t - 4.6 * y + 0.7);
+  de += wv; dc += 0.85 * wv;
   e = e0 + de; c = c0 + dc; o = 0.5 * (de + dc);
   // the ribbon turns about its own length: a slow twist runs down it, so it narrows and widens and
   // its peach and pink sides roll into each other, while its centre barely moves
   float th = 0.30 * t - 2.6 * y + 0.4 + 0.5 * sin(0.17 * t + 1.3 * y);
-  float cc = 0.5 * (rl0 + pe0) + 7.0 * sin(W2 * t - 1.7 * y + 0.4) + 4.0 * sin(W1 * t + 2.6 * y + 1.9);
+  float cc = 0.5 * (rl0 + pe0) + 0.55 * wv + 7.0 * sin(W2 * t - 1.7 * y + 0.4) + 4.0 * sin(W1 * t + 2.6 * y + 1.9);
   float wt = (pe0 - rl0) * (0.78 + 0.32 * cos(th));
   float rl = cc - 0.5 * wt, pe = cc + 0.5 * wt;
   Lf = clamp(wt * (0.42 + 0.3 * sin(th)), 6.0, wt - 20.0);
@@ -163,18 +166,22 @@ void main(){
     float tha = radians(mix(57.0, 49.0, smoothstep(150.0, 420.0, Y)));
     vec2 pp = vec2(X - 800.0, Y - 150.0);
     float along = (0.695 * X + 0.719 * Y) / css;
-    lil = tex(lil, threads(dot(vec2(sin(tha), -cos(tha)), pp) / css, along, 3.0,
-                           vec4(0.023, 0.038, 0.053, 0.03), vec3(0.05, 0.03, 0.0) * smoothstep(250.0, 450.0, Y)));
     vec3 org = rows5(Y, vec3(0.9961, 0.5255, 0.0941), vec3(0.9922, 0.5176, 0.0941), vec3(0.9922, 0.4314, 0.1412), vec3(0.9882, 0.4157, 0.1569), vec3(0.9882, 0.4157, 0.1569));
     org = mix(vec3(0.9922, 0.5647, 0.2118), org, smoothstep(0.0, 25.0, Xs - c));
     org = mix(org, vec3(0.9961, 0.6039, 0.0784), 0.7 * (1.0 - smoothstep(0.0, 30.0, rl - Xs)));
-    org += threads(dot(vec2(0.719, -0.695), pp) / css, along, 3.0,
-                   vec4(0.09, 0.10, 0.18, 0.13) * mix(0.45, 1.0, smoothstep(0.0, 40.0, Xs - c)), vec3(0.03, 0.012, 0.003)) * vec3(0.31, 0.81, 0.43);
     // a pale light along the crease on its lilac side
     // the lilac melts into the orange through a warm pink instead of meeting it at a hard line
     vec3 warm = mix(vec3(0.9608, 0.5255, 0.8863), vec3(0.9922, 0.5412, 0.4157), smoothstep(-10.0, 40.0, Xs - c));
     col = mix(lil, warm, smoothstep(-45.0, 5.0, Xs - c));
     col = mix(col, org, smoothstep(0.0, 55.0, Xs - c));
+    // one continuous set of crisp threads runs across the whole face: faint on the lilac, growing to full
+    // strength through the pink and orange, turning only gently, so nothing blurs where the colour changes
+    float u = Xs - c, kt = smoothstep(-90.0, 0.0, u);
+    float ta = mix(tha, radians(46.0), kt);
+    float nt = threads(dot(vec2(sin(ta), -cos(ta)), pp) / css, along, 3.0,
+                       mix(vec4(0.023, 0.038, 0.053, 0.03), vec4(0.09, 0.10, 0.18, 0.13), kt),
+                       mix(vec3(0.05, 0.03, 0.0) * smoothstep(250.0, 450.0, Y), vec3(0.03, 0.012, 0.003), kt));
+    col = mix(tex(col, nt * mix(1.0, 0.6, kt)), col + nt * vec3(0.31, 0.81, 0.43), smoothstep(-10.0, 35.0, u));
     // every 15.2 s a fresh crease forms on the pink part of the sheet and slides down across it
     float ev = mod(t - 12.0, 15.2);
     float glA = smoothstep(2.0, 3.8, ev) * (1.0 - smoothstep(12.5, 13.8, ev)) * smoothstep(250.0 + 36.0 * max(0.0, ev - 7.0) - 30.0, 250.0 + 36.0 * max(0.0, ev - 7.0) + 10.0, Y);
