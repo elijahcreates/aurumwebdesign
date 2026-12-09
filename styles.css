@@ -27,7 +27,10 @@ img, svg { display: block; }
 .glow { font-family: "Lexend", var(--sans); font-weight: 500; letter-spacing: -0.02em; color: #0b1733;
   text-shadow: 0 0 0.6px #ffd77a, 0 0 1px #ffc552, 0 0 2px #f7b234, 0 0 5px rgba(247, 176, 52, 0.9), 0 0 12px rgba(240, 160, 40, 0.55), 0 0 26px rgba(236, 150, 30, 0.3); }
 .nav-links { display: flex; gap: 28px; font-size: 0.95rem; font-weight: 500; color: var(--ink-2); }
+.nav-links a { display: inline-flex; align-items: center; gap: 4px; }
 .nav-links a:hover { color: var(--ink); }
+.nav-links .caret { width: 10px; height: 10px; margin-top: 1px; transition: translate 0.2s; }
+.nav-links a:hover .caret { translate: 0 1px; }
 .nav-cta { margin-left: auto; }
 
 /* Pills */
