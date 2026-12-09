@@ -8,7 +8,7 @@
   --gold: #c9892a;
   --gold-2: #e8a33d;
   --navy: #0a2540;
-  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --max: 1080px;
 }
 * { box-sizing: border-box; }
