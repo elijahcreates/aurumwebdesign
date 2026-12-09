@@ -15,7 +15,7 @@ const K = {
   drift0: 1.4, drift: 0.04,                              // noise offset at start, and per second
   twistA: [0.41, 0.70], twistB: [-0.65, 3.63], twistC: [-0.58, 3.95], // [angle, falloff power]
   fibre: 0.24, fibreFreq: 600, fibreBlueCut: 0.9, fibreEdgePow: 3,
-  glow: 1.98, glowPow: 0.806, glowRamp: 0.834, glowLift: 0.25,
+  glow: 1.98, glowPow: 0.806, glowRamp: 0.834, glowLift: 0.12,
   blurAngle: 0.02, blurTaps: 6, grain: 1.1,
 };
 
@@ -24,20 +24,19 @@ const K = {
 // ribbon on the right shows the back face. A light, widely spaced base wash, then large
 // translucent clouds of colour laid over it with a heavy blur, so every hue melts into the next.
 const WASH = [
-  // [u, colour] — lavender, peach, orange, rose and violet; no two strong hues side by side
-  [0.00, "#a6b4ff"], [0.035, "#c0a8ff"], [0.07, "#ffa860"], [0.10, "#ff9426"], [0.18, "#ff8a1c"],
-  [0.25, "#ff8a3a"], [0.31, "#ff7a8a"], [0.38, "#ff62b4"], [0.45, "#e070dc"], [0.50, "#ffcdb6"], [0.56, "#ffa46a"], [0.65, "#ff887e"],
-  [0.74, "#ff72b6"], [0.84, "#bd7af2"], [0.93, "#8e6ef2"], [1.00, "#7a5ef0"],
+  // vivid: periwinkle edge, neon orange, hot magenta, electric violet
+  [0.00, "#7c9aff"], [0.05, "#8a98ff"], [0.08, "#c47cff"], [0.105, "#ff8a2a"], [0.13, "#ff7a00"], [0.18, "#ff7000"],
+  [0.25, "#ff6a10"], [0.31, "#ff4a7a"], [0.38, "#ff2fb4"], [0.45, "#e63ae6"], [0.50, "#ffb070"], [0.56, "#ff8a30"], [0.65, "#ff5a6a"],
+  [0.74, "#ff3cbc"], [0.84, "#b44cff"], [0.93, "#7a4cff"], [1.00, "#6440ff"],
 ];
 const CLOUDS = [
-  // [u, v, radius, colour, opacity] — big, soft and overlapping
-  [0.11, 0.85, 0.24, "#ffa040", 0.40], [0.18, 0.50, 0.28, "#ff8418", 0.50], [0.26, 0.80, 0.26, "#ff8a50", 0.35],
-  [0.02, 0.30, 0.12, "#a8b8ff", 0.50], [0.33, 0.30, 0.28, "#f478c0", 0.40], [0.22, 0.10, 0.26, "#ff9a4a", 0.40],
-  [0.40, 0.65, 0.24, "#d68ae8", 0.35], [0.58, 0.75, 0.30, "#ffb68c", 0.45], [0.70, 0.35, 0.28, "#ff7cb0", 0.40],
-  [0.80, 0.85, 0.26, "#c884ee", 0.40], [0.90, 0.40, 0.30, "#8a6ef4", 0.45], [0.64, 0.05, 0.26, "#ff9a6a", 0.35],
+  // [u, v, radius, colour, alpha]
+  [0.11, 0.85, 0.24, "#ff8a10", 0.40], [0.18, 0.50, 0.28, "#ff6a00", 0.50], [0.26, 0.80, 0.26, "#ff7020", 0.35],
+  [0.02, 0.30, 0.14, "#7c9aff", 0.60], [0.03, 0.80, 0.14, "#7c9aff", 0.60], [0.33, 0.30, 0.28, "#ff40b0", 0.40], [0.22, 0.10, 0.26, "#ff8020", 0.40],
+  [0.40, 0.65, 0.24, "#d04cf0", 0.35], [0.58, 0.75, 0.30, "#ffa050", 0.45], [0.70, 0.35, 0.28, "#ff48a8", 0.40],
+  [0.80, 0.85, 0.26, "#b250ff", 0.40], [0.90, 0.40, 0.30, "#6e48ff", 0.45], [0.64, 0.05, 0.26, "#ff7a40", 0.35],
 ];
 
-// separable box blur, three passes ≈ a gaussian; done by hand so it looks the same in every browser
 function softBlur(img, w, h, r, passes) {
   const d = img.data, tmp = new Float32Array(w * h * 4), src = new Float32Array(d);
   const run = (from, to, len, stride, lines, lineStride) => {
