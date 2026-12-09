@@ -357,7 +357,7 @@ void main(){
     gl.uniform4f(U.SL, poly(SA, ts), poly(SB, ts), 84 + 40 * (T - 16.2), sst(8.6, 9.8, T) * (1 - sst(19.0, 19.9, T)));
     gl.uniform1f(U.sla, (36 + 12 * sst(14.0, 16.0, T)) / 255);
     // the long golden light across the orange, once every 29.3 s, drifting left at 10.7 px/s
-    const tau = ((((tl - 14.98) - 23.4 + 14.65) % LT) + LT) % LT - 14.65;
+    const tau = ((((tl - 14.98) - 23.4 + LT) % (2 * LT)) + 2 * LT) % (2 * LT) - LT;   // once per swing, on the forward pass
     const yr = sst(-1.6, 0.9, tau) * (1 - sst(6.4, 8.4, tau)), yq = sst(-0.5, 4.0, tau);
     const ytl = 45 * sst(-0.6, 1.2, tau) * (1 - sst(1.8, 4.0, tau));
     gl.uniform4f(U.YG, 978 - 10.7 * tau, 0.65, yr, 120 + 150 * sst(-0.5, 2.8, tau));
