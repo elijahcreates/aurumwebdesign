@@ -91,6 +91,10 @@ uniform float pxs;
 uniform float css;
 uniform float tg;
 uniform sampler2D pal;
+uniform vec4 SL;           // the ribbon's free edge when it lifts away from the fold: its line (x at row 120, slope), where it shows from, how much
+uniform float sla;         // how bright that edge's light is
+uniform vec4 YG;           // the long light across the orange: its line (x at row 150, slope), strength, how far down it reaches
+uniform vec4 GQ;           // ...and its look: width of its bright line, that line's brightness, the glow beside it, the lift on the ribbon side
 varying vec4 vE;
 varying vec4 vP;
 varying vec4 vQ;
@@ -124,7 +128,8 @@ void main(){
   if (part > 2.5) {
     // the far sheet, behind the ribbon
     col = P(4.0, (X - pe) / max(min(B, 1180.0) - pe, 1.0), Y);
-    col += threads(mx / css, Y / css, 5.0, vec4(0.03, 0.06, 0.08, 0.06), vec3(0.04, 0.03, 0.006)) * vec3(0.31, 0.88, 0.79);
+    vec3 tk = mix(mix(vec3(0.32, 0.8, 1.0), vec3(0.53, 1.07, 1.02), smoothstep(100.0, 300.0, Y)), vec3(0.6, 0.38, 0.58), smoothstep(350.0, 480.0, Y));
+    col += threads(mx / css, Y / css, 5.0, vec4(0.03, 0.06, 0.08, 0.06), vec3(0.04, 0.03, 0.006)) * tk;   // threads shift its hue
     float dp = (X - pe) / css, db = (B - X) / css;
     col += vec3(-6.0, 9.0, -36.0) / 255.0 * min(1.0, exp(-(dp - 0.5) / 0.7));                   // the ribbon's faint shadow
     col += vec3(-14.0, 0.0, -2.0) / 255.0 * (1.0 - smoothstep(0.0, 0.9, db)) * (1.0 - smoothstep(400.0, 440.0, Y));   // a fine line at its edge
@@ -147,15 +152,23 @@ void main(){
     float nt = threads(dot(vec2(sin(ta), -cos(ta)), pp) / css, along, 3.0,
                        mix(vec4(0.023, 0.038, 0.053, 0.03), vec4(0.09, 0.10, 0.18, 0.13), kt),
                        mix(vec3(0.05, 0.03, 0.0) * smoothstep(250.0, 450.0, Y), vec3(0.03, 0.012, 0.003), kt));
+    // for a while the ribbon's free edge stands off from the fold: a smooth, warmer strip between that edge
+    // and the ribbon, which then dissolves from the top down
+    float xy = SL.x + SL.y * (Y - 120.0);
+    float sv = SL.w * smoothstep(SL.z - 12.0, SL.z + 20.0, Y) * smoothstep(0.0, 3.0, rl - xy);
+    float inS = sv * smoothstep(xy - 0.5 * dpx, xy + 0.5 * dpx, X);
+    nt *= 1.0 - 0.55 * inS;
     lil = tex(lil, nt * mix(1.0, 0.6, kt));
-    org += nt * vec3(0.31, 0.81, 0.43);                        // on the orange the threads shift the hue, not the brightness
+    org += nt * vec3(0.31, 0.81, 0.43) * mix(1.0, 0.78, smoothstep(150.0, 300.0, Y));                        // on the orange the threads shift the hue, not the brightness
     float cwd = max(1.5 * cw, dpx);
     col = mix(lil, org, smoothstep(-cwd, cwd, dc));
+    col.b -= 10.0 / 255.0 * inS;
     // while the crease is crisp it catches the light: a pale pink line a few pixels before the fold
     col += hlz * vec3(14.0, 78.0, 21.0) / 255.0 * exp(-(dc + 4.0) * (dc + 4.0) / 13.5);
     // every 15.2 s a fresh crease forms on the pink part of the sheet and slides down across it
     float ev = mod(tg - 12.0, 15.2);
-    float glA = smoothstep(2.0, 3.8, ev) * (1.0 - smoothstep(12.5, 13.8, ev)) * smoothstep(250.0 + 36.0 * max(0.0, ev - 7.0) - 30.0, 250.0 + 36.0 * max(0.0, ev - 7.0) + 10.0, Y);
+    float gtop = 250.0 + 36.0 * max(0.0, ev - 5.75);           // its upper end slides down after it
+    float glA = smoothstep(2.0, 3.8, ev) * (1.0 - smoothstep(12.5, 13.8, ev)) * smoothstep(gtop - 30.0, gtop + 10.0, Y);
     float dg = X - (1101.0 - 18.2 * ev + (0.95 + 0.0147 * ev) * (Y - 400.0));
     glA *= 1.0 - smoothstep(-4.0, 0.0, dc);                   // it lives on the pink side and fades out at the fold
     if (glA > 0.0) {
@@ -167,28 +180,52 @@ void main(){
       col.g *= 1.0 + glA * (0.10 * exp(-gq * gq) - 0.055 * gbr);
       col.b *= 1.0 + glA * (0.09 * exp(-gu * gu) - 0.10 * gbr);
     }
+    // once a swing a long golden light crosses the orange, drifting left: it starts as a soft broad glow that
+    // grows down the sheet, with the side toward the ribbon lit too, and narrows into a fine bright line
+    float ya = YG.z * (1.0 - smoothstep(YG.w - 40.0, YG.w, Y)) * smoothstep(5.0, 40.0, dc);
+    if (ya > 0.0) {
+      float dq = X - (YG.x + YG.y * (Y - 150.0)), dp = max(dq, 0.0);
+      float sg = max(GQ.x, 0.7 * dpx);
+      float rs = smoothstep(-1.0, 1.0, dq);                  // 0 on the crease side of the line, 1 on the ribbon side
+      float core = GQ.y * (GQ.x / sg) * exp(-dq * dq / (2.0 * sg * sg));
+      float tail = GQ.z * rs * exp(-dp / 3.5), stp = GQ.w * rs * (1.0 - exp(-dp / 6.0));
+      col.g += ya * (core + tail + stp) / 255.0;
+      col.b += ya * (0.38 * core + 0.2 * tail - 0.4 * stp) / 255.0;
+    }
     float ds = max(X - e + 2.0, 0.0) / css;
     col += vec3(22.0 * exp(-ds / 2.2), 21.0 * exp(-ds), -18.0 * exp(-ds / 0.8)) / 255.0;   // the edge catches a little warm light
     // just outside the ribbon's edge: a thin yellow glow, then a hairline shadow one screen pixel wide
+    // (while the edge stands off, they belong to the edge's own line instead)
     float dl = (rl - X) / dpx;
-    col.g += 20.0 / 255.0 * exp(-dl * dl / 0.72) * step(0.0, dl);
-    col *= mix(vec3(1.0), vec3(0.93, 1.0, 0.86), exp(-(dl - 0.5) * (dl - 0.5) / 0.18) * step(0.0, dl));
+    col.g += (1.0 - sv) * 20.0 / 255.0 * exp(-dl * dl / 0.72) * step(0.0, dl);
+    col *= mix(vec3(1.0), vec3(0.93, 1.0, 0.86), (1.0 - sv) * exp(-(dl - 0.5) * (dl - 0.5) / 0.18) * step(0.0, dl));
+    if (sv > 0.0) {
+      float du = X - xy, dh = max(-du / dpx, 0.0), wL = smoothstep(-0.5 * dpx, 0.5 * dpx, du);
+      float gL = 0.85 * exp(-pow(max(du, 0.0) / 1.9, 2.5)) + 0.15 * exp(-max(du, 0.0) / 3.5);
+      col.g += sv * wL * gL * sla;
+      col.b += sv * wL * gL * sla * 0.4;
+      col.g += sv * (1.0 - wL) * 20.0 / 255.0 * exp(-dh * dh / 0.72);
+      col *= mix(vec3(1.0), vec3(0.93, 1.0, 0.86), sv * (1.0 - wL) * exp(-(dh - 0.5) * (dh - 0.5) / 0.18));
+    }
   } else if (part > 1.5) {
     // the folded-back part of the ribbon: the silk's peach side
     float m = X - rl, hardR = smoothstep(16.0, 30.0, rr - rl), rbw = mix(5.0, 1.0, hardR);
     col = P(2.0, m / max(rr - rl, 1.0), Y);
     col = mix(col, P(3.0, 0.0, Y), 0.5 * smoothstep(rr - rbw, rr, X));       // melts into the pink side where they meet
-    col = tex(col, mix(0.55, 1.0, smoothstep(180.0, 420.0, Y)) * threads(m / css, Y / css, 9.0, vec4(0.011, 0.013, 0.03, 0.04), vec3(0.0, 0.03, 0.009)));
-    col.b += 18.0 / 255.0 * mix(0.4, 1.0, smoothstep(280.0, 380.0, Y)) * (1.0 - smoothstep(2.5, 4.2, m));   // a cool rim along the edge
-    col.g -= 4.0 / 255.0 * (1.0 - smoothstep(4.0, 6.0, m));
-    col.g += 12.0 / 255.0 * (1.0 - smoothstep(0.3, 1.0, m / dpx));       // the free edge catches a little light
+    col += mix(0.55, 1.0, smoothstep(180.0, 420.0, Y)) * threads(m / css, Y / css, 9.0, vec4(0.011, 0.013, 0.03, 0.04), vec3(0.0, 0.03, 0.009))
+         * mix(vec3(0.32, 0.54, 0.7), vec3(0.3, 0.8, 1.35), smoothstep(150.0, 350.0, Y));
+    // the free edge catches the light: a fine golden line, brightest near the top (unless the edge stands off)
+    float xyF = SL.x + SL.y * (Y - 120.0);
+    float svF = SL.w * smoothstep(SL.z - 12.0, SL.z + 20.0, Y) * smoothstep(0.0, 3.0, rl - xyF);
+    float mm = max(m, 0.0);
+    col.g += (1.0 - svF) * mix(24.0, 3.0, smoothstep(110.0, 290.0, Y)) / 255.0 * (0.85 * exp(-pow(mm / 1.9, 2.5)) + 0.15 * exp(-mm / 3.5));
     col.b += 23.0 / 255.0 * (1.0 - smoothstep(0.3, 1.2, (rr - X) / css)) * smoothstep(1.0, 4.0, rr - rl) * hardR;   // light along the inner line
   } else {
     // the curl, seen from behind: the ribbon's pink side
     float m = X - rr, hardR = smoothstep(16.0, 30.0, rr - rl), rbw = mix(5.0, 1.0, hardR);
     col = P(3.0, m / max(pe - rr, 1.0), Y);
     col = mix(col, P(2.0, 1.0, Y), 0.5 * (1.0 - smoothstep(rr, rr + rbw, X)));
-    col += mix(1.0, 1.7, smoothstep(180.0, 420.0, Y)) * threads(m / css, Y / css, 11.0, vec4(0.014, 0.012, 0.024, 0.03), vec3(0.022, 0.02, 0.01)) * vec3(0.3, 0.65, 0.58);
+    col += mix(1.0, 1.7, smoothstep(180.0, 420.0, Y)) * threads(m / css, Y / css, 11.0, vec4(0.014, 0.012, 0.024, 0.03), vec3(0.022, 0.02, 0.01)) * vec3(0.45, 0.72, 0.65);
     float dr = m / css;
     col.g += 17.0 / 255.0 * exp(-dr * dr / 4.0) * smoothstep(1.0, 4.0, rr - rl) * hardR;
     col.b += 18.0 / 255.0 * (1.0 - smoothstep(0.2, 1.2, (pe - X) / css));   // the pink edge catches a little light
@@ -209,7 +246,7 @@ void main(){
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const U = {};
-  ["res", "hc", "amap", "pxs", "css", "tg", "pal", "G", "dB"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+  ["res", "hc", "amap", "pxs", "css", "tg", "pal", "G", "dB", "SL", "sla", "YG", "GQ"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
 
   // the colour table, one texture: 32 places across x (5 parts x 52 rows)
   const NPV = NU * 5 * NRP * 3;
@@ -281,6 +318,9 @@ void main(){
   gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
 
+  const sst = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
+  const poly = (k, x) => k.reduce((s, c) => s * x + c, 0);
+  const SA = [-0.10762626, 4.39413075, -56.32236989, 1217.68513918], SB = [0.00069654, 0.00379041, 0.13908525];
   // the shape at time T (seconds into the swing): each edge's weights from its cosine series
   const cb = new Float32Array(Math.max(NJ, NJW)), gv = new Float32Array(80);
   function shapeAt(T) {
@@ -310,7 +350,18 @@ void main(){
   function drawAt(T, tglint) {
     shapeAt(T);
     paint(T);
-    gl.uniform1f(U.tg, tglint == null ? 14.98 + T : tglint);
+    const tl = tglint == null ? 14.98 + T : tglint;
+    gl.uniform1f(U.tg, tl);
+    // the ribbon's free edge standing off (about 9 to 20 s into the swing): its line, where it shows from, how much
+    const ts = Math.min(Math.max(T, 8.5), 20.0);
+    gl.uniform4f(U.SL, poly(SA, ts), poly(SB, ts), 84 + 40 * (T - 16.2), sst(8.6, 9.8, T) * (1 - sst(19.0, 19.9, T)));
+    gl.uniform1f(U.sla, (36 + 12 * sst(14.0, 16.0, T)) / 255);
+    // the long golden light across the orange, once every 29.3 s, drifting left at 10.7 px/s
+    const tau = ((((tl - 14.98) - 23.4 + 14.65) % LT) + LT) % LT - 14.65;
+    const yr = sst(-1.6, 0.9, tau) * (1 - sst(6.4, 8.4, tau)), yq = sst(-0.5, 4.0, tau);
+    const ytl = 45 * sst(-0.6, 1.2, tau) * (1 - sst(1.8, 4.0, tau));
+    gl.uniform4f(U.YG, 978 - 10.7 * tau, 0.65, yr, 120 + 150 * sst(-0.5, 2.8, tau));
+    gl.uniform4f(U.GQ, 3.2 + (0.8 - 3.2) * yq, 70 - 0.5 * ytl, ytl, 12 * sst(-0.6, 0.4, tau) * (1 - sst(1.6, 3.5, tau)));
     gl.clearColor(0, 0, 0, 0); gl.clearDepth(1);
     gl.disable(gl.SCISSOR_TEST);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
