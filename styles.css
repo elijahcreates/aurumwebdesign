@@ -5,8 +5,8 @@
   --muted: #697386;
   --line: #e3e8ee;
   --tint: #f6f9fc;
-  --gold: #c9892a;
-  --gold-2: #e8a33d;
+  --gold: #b07a36;
+  --gold-2: #d4a24e;
   --navy: #0a2540;
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --max: 1080px;
@@ -22,11 +22,11 @@ img, svg { display: block; }
 .nav { position: absolute; top: 0; left: 0; right: 0; z-index: 10; }
 .nav-in { display: flex; align-items: center; height: 76px; gap: 36px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.04em; }
-.mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--ink); color: #f3c66d; font-size: 0.8rem; font-weight: 600; letter-spacing: 0; }
+.mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--ink); color: #d9ae62; font-size: 0.8rem; font-weight: 600; letter-spacing: 0; }
 /* the wordmark: deep navy letters with a crisp gold rim and a faint halo, like the big Aurum in the closing section */
 .glow { font-family: "Lexend", var(--sans); font-weight: 500; letter-spacing: -0.02em; color: #0b1733;
-  -webkit-text-stroke: 0.06em #f7b234; paint-order: stroke fill;
-  text-shadow: 0 0 0.05em #ffc552, 0 0 0.14em rgba(247, 176, 52, 0.45), 0 0 0.35em rgba(236, 150, 30, 0.18); }
+  -webkit-text-stroke: 0.06em #d4a24e; paint-order: stroke fill;
+  text-shadow: 0 0 0.05em #e2bf7c, 0 0 0.14em rgba(212, 162, 78, 0.45), 0 0 0.35em rgba(168, 101, 46, 0.18); }
 .nav-links { display: flex; gap: 28px; font-size: 0.95rem; font-weight: 500; color: var(--ink-2); }
 .nav-links a { display: inline-flex; align-items: center; gap: 4px; }
 .nav-links a:hover { color: var(--ink); }
@@ -131,7 +131,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* a giant backlit "Aurum": deep navy letters, a thin gold rim and a warm halo */
 .cta-word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; user-select: none;
   font-family: "Lexend", var(--sans); font-weight: 500; font-size: 29vw; letter-spacing: -0.02em; line-height: 1; color: #061a30; opacity: 0.75;
-  text-shadow: 0 0 0.003em #ffd77a, 0 0 0.006em #ffc552, 0 0 0.014em #f7b234, 0 0 0.04em rgba(247, 176, 52, 0.55), 0 0 0.12em rgba(236, 150, 30, 0.25); }
+  text-shadow: 0 0 0.003em #ecd49a, 0 0 0.006em #e2bf7c, 0 0 0.014em #d4a24e, 0 0 0.04em rgba(212, 162, 78, 0.55), 0 0 0.12em rgba(168, 101, 46, 0.25); }
 .cta-in { position: relative; }
 .cta h2 { max-width: 14ch; color: #fff; }
 .cta p { margin: 0; color: #adbdcc; font-size: 1.15rem; }
