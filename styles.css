@@ -23,9 +23,10 @@ img, svg { display: block; }
 .nav-in { display: flex; align-items: center; height: 76px; gap: 36px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.04em; }
 .mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--ink); color: #f3c66d; font-size: 0.8rem; font-weight: 600; letter-spacing: 0; }
-/* the wordmark in the nav: deep navy letters lit from behind, a thin gold rim and a warm halo */
+/* the wordmark: deep navy letters with a crisp gold rim and a faint halo, like the big Aurum in the closing section */
 .glow { font-family: "Lexend", var(--sans); font-weight: 500; letter-spacing: -0.02em; color: #0b1733;
-  text-shadow: 0 0 0.6px #ffd77a, 0 0 1px #ffc552, 0 0 2px #f7b234, 0 0 5px rgba(247, 176, 52, 0.9), 0 0 12px rgba(240, 160, 40, 0.55), 0 0 26px rgba(236, 150, 30, 0.3); }
+  -webkit-text-stroke: 0.06em #f7b234; paint-order: stroke fill;
+  text-shadow: 0 0 0.05em #ffc552, 0 0 0.14em rgba(247, 176, 52, 0.45), 0 0 0.35em rgba(236, 150, 30, 0.18); }
 .nav-links { display: flex; gap: 28px; font-size: 0.95rem; font-weight: 500; color: var(--ink-2); }
 .nav-links a { display: inline-flex; align-items: center; gap: 4px; }
 .nav-links a:hover { color: var(--ink); }
