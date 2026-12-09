@@ -24,43 +24,59 @@ const K = {
 // ribbon on the right shows the back face. A light, widely spaced base wash, then large
 // translucent clouds of colour laid over it with a heavy blur, so every hue melts into the next.
 const WASH = [
-  // [u, colour] — peach, soft orange, rose, lavender and violet; no two strong hues side by side
-  [0.00, "#b6b2ff"], [0.03, "#cbaefa"], [0.07, "#ffaa86"], [0.11, "#ff9852"], [0.19, "#ff8e4c"],
-  [0.27, "#ff8282"], [0.35, "#ff76b6"], [0.45, "#ea8ade"], [0.50, "#ffd6c4"], [0.56, "#ffb486"], [0.65, "#ff9a90"],
-  [0.74, "#ff86c2"], [0.84, "#cc8ef2"], [0.93, "#9f80f2"], [1.00, "#8a70f0"],
+  // [u, colour] — lavender, peach, orange, rose and violet; no two strong hues side by side
+  [0.00, "#a6b4ff"], [0.035, "#c0a8ff"], [0.07, "#ffa860"], [0.10, "#ff9426"], [0.18, "#ff8a1c"],
+  [0.25, "#ff8a3a"], [0.31, "#ff7a8a"], [0.38, "#ff62b4"], [0.45, "#e070dc"], [0.50, "#ffcdb6"], [0.56, "#ffa46a"], [0.65, "#ff887e"],
+  [0.74, "#ff72b6"], [0.84, "#bd7af2"], [0.93, "#8e6ef2"], [1.00, "#7a5ef0"],
 ];
 const CLOUDS = [
   // [u, v, radius, colour, opacity] — big, soft and overlapping
-  [0.11, 0.85, 0.24, "#ffb48a", 0.35], [0.18, 0.50, 0.28, "#ff924a", 0.45], [0.26, 0.80, 0.26, "#ff8aac", 0.40],
-  [0.02, 0.30, 0.12, "#c6b8ff", 0.50], [0.33, 0.30, 0.28, "#f78ac8", 0.40], [0.22, 0.10, 0.26, "#ffb08c", 0.40],
-  [0.40, 0.65, 0.24, "#de9cec", 0.35], [0.58, 0.75, 0.30, "#ffc2a0", 0.45], [0.70, 0.35, 0.28, "#ff8eba", 0.40],
-  [0.80, 0.85, 0.26, "#d496f0", 0.40], [0.90, 0.40, 0.30, "#9a80f4", 0.45], [0.64, 0.05, 0.26, "#ffaa80", 0.35],
+  [0.11, 0.85, 0.24, "#ffa040", 0.40], [0.18, 0.50, 0.28, "#ff8418", 0.50], [0.26, 0.80, 0.26, "#ff8a50", 0.35],
+  [0.02, 0.30, 0.12, "#a8b8ff", 0.50], [0.33, 0.30, 0.28, "#f478c0", 0.40], [0.22, 0.10, 0.26, "#ff9a4a", 0.40],
+  [0.40, 0.65, 0.24, "#d68ae8", 0.35], [0.58, 0.75, 0.30, "#ffb68c", 0.45], [0.70, 0.35, 0.28, "#ff7cb0", 0.40],
+  [0.80, 0.85, 0.26, "#c884ee", 0.40], [0.90, 0.40, 0.30, "#8a6ef4", 0.45], [0.64, 0.05, 0.26, "#ff9a6a", 0.35],
 ];
 
+// separable box blur, three passes ≈ a gaussian; done by hand so it looks the same in every browser
+function softBlur(img, w, h, r, passes) {
+  const d = img.data, tmp = new Float32Array(w * h * 4), src = new Float32Array(d);
+  const run = (from, to, len, stride, lines, lineStride) => {
+    for (let l = 0; l < lines; l++) {
+      const base = l * lineStride;
+      for (let ch = 0; ch < 4; ch++) {
+        let acc = 0;
+        for (let k = -r; k <= r; k++) acc += from[base + Math.min(Math.max(k, 0), len - 1) * stride + ch];
+        for (let i = 0; i < len; i++) {
+          to[base + i * stride + ch] = acc / (2 * r + 1);
+          const add = Math.min(i + r + 1, len - 1), sub = Math.max(i - r, 0);
+          acc += from[base + add * stride + ch] - from[base + sub * stride + ch];
+        }
+      }
+    }
+  };
+  for (let p = 0; p < passes; p++) { run(src, tmp, w, 4, h, w * 4); run(tmp, src, h, w * 4, w, 4); }
+  for (let i = 0; i < d.length; i++) d[i] = src[i];
+}
+
 function paintPalette() {
-  const S = 512, PAD = 96, c = document.createElement("canvas");
+  const S = 512, c = document.createElement("canvas");
   c.width = c.height = S;
-  // paint on a larger sheet and keep the middle, so the blur never thins out at the borders
-  const big = document.createElement("canvas");
-  big.width = big.height = S + 2 * PAD;
-  const g = big.getContext("2d");
-  const lin = g.createLinearGradient(PAD, 0, PAD + S, 0);
+  const g = c.getContext("2d");
+  const lin = g.createLinearGradient(0, 0, S, 0);
   for (const [u, col] of WASH) lin.addColorStop(u, col);
-  g.fillStyle = lin; g.fillRect(0, 0, big.width, big.height);
-  if ("filter" in g) g.filter = "blur(36px)";
+  g.fillStyle = lin; g.fillRect(0, 0, S, S);
   for (const [u, v, r, col, a] of CLOUDS) {
     for (const dv of [-1, 0, 1]) {
-      const x = PAD + u * S, y = PAD + (1 - v) * S + dv * S, rad = r * S;
+      const x = u * S, y = (1 - v) * S + dv * S, rad = r * S;
       const grd = g.createRadialGradient(x, y, 0, x, y, rad);
       grd.addColorStop(0, col); grd.addColorStop(0.55, col + "88"); grd.addColorStop(1, col + "00");
       g.globalAlpha = a; g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
     }
   }
   g.globalAlpha = 1;
-  const out = c.getContext("2d");
-  if ("filter" in out) out.filter = "blur(10px)";              // one last diffusion pass
-  out.drawImage(big, -PAD, -PAD);
-  if ("filter" in out) { out.filter = "none"; out.globalAlpha = 0.55; out.drawImage(big, -PAD, -PAD); out.globalAlpha = 1; }
+  const img = g.getImageData(0, 0, S, S);
+  softBlur(img, S, S, 14, 3);
+  g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.NoColorSpace;
   t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
@@ -161,16 +177,7 @@ uniform float uDevToFrame; // device pixels -> frame units (to keep the glow siz
 out vec4 outColor;
 ${NOISE}
 void main() {
-  // painterly colour: the palette is read through a slow, cloudy warp and averaged across a
-  // small spread, so neighbouring hues bleed into each other instead of meeting at a line
-  vec2 q = vUv * vec2(3.0, 1.4);
-  vec2 warp = vec2(silkNoise(q + vec2(1.7, 4.2)), silkNoise(q * 1.3 + vec2(7.3, 2.9)));
-  vec2 puv = vUv + warp * vec2(0.035, 0.07);
-  vec3 col = 0.4 * texture(uPalette, puv).rgb
-           + 0.2 * texture(uPalette, puv + vec2(0.025, 0.02)).rgb
-           + 0.2 * texture(uPalette, puv - vec2(0.025, 0.02)).rgb
-           + 0.2 * texture(uPalette, puv + vec2(-0.012, 0.05)).rgb;
-  col = mix(col, vec3(1.0, 0.965, 0.955), 0.02);          // a breath of pearl: lighter, airier
+  vec3 col = texture(uPalette, vUv).rgb;
 
   // the glow: how fast v moves per frame unit down the screen. Where the silk turns away or
   // folds over, v slows or reverses and the surface lifts toward white.
@@ -186,17 +193,16 @@ void main() {
   float threads = silkNoise(fp) * 0.5 + 0.5;
   float fine = 1.0 - smoothstep(0.45, 0.9, fwidth(fp.x));
   float edges = 1.0 - 0.65 * pow(4.0 * vUv.x * (1.0 - vUv.x), uFibre.w);  // strongest near the edges, never gone
-  // fibres catch light as a pale pearly sheen rather than pushing the colour toward yellow
-  float sheen = threads * uFibre.x * (1.0 - col.b * uFibre.z) * g * edges * fine;
-  col = mix(col, vec3(1.0, 0.95, 0.94), sheen);
+  col += threads * uFibre.x * (1.0 - col.b * uFibre.z) * g * edges * fine;
 
-  col = mix(col, vec3(1.0, 0.97, 0.97), (1.0 - g) * uGlow.w);  // soft luminous folds
+  col += (1.0 - g) * uGlow.w;
   // the strip's open long edges (u = 0 and u = 1) fade over about a pixel, so a moving edge
   // glides instead of stepping from one anti-aliasing sample to the next
   float aw = fwidth(vUv.x) * 1.2 + 1e-6;
   float alpha = smoothstep(0.0, aw, vUv.x) * smoothstep(0.0, aw, 1.0 - vUv.x);
-  alpha *= 0.96;                                          // a touch of translucency
-  outColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha);
+  col = clamp(col, 0.0, 1.0);
+  if (any(isnan(col))) col = vec3(1.0, 0.6, 0.5);         // never let a bad value reach the screen
+  outColor = vec4(col * alpha, alpha);
 }`;
 
 const POST_VERT = /* glsl */ `
@@ -214,7 +220,12 @@ uniform vec2 uFrameY;      // frame bottom and top in device px (for the blur ba
 uniform float uAngle, uGrain;
 uniform int uTaps;
 out vec4 outColor;
-float dither(vec2 px) { return fract(sin(dot(floor(px), vec2(41.27, 289.13))) * 23421.631); }
+float dither(vec2 px) {
+  uvec2 q = uvec2(max(floor(px), 0.0));
+  uint h = q.x * 0x8DA6B343u ^ q.y * 0xD8163841u;
+  h ^= h >> 13; h *= 0x5BD1E995u; h ^= h >> 15;
+  return float(h & 0xFFFFu) / 65535.0;
+}
 void main() {
   vec2 px = vSt * uSize;
   vec4 sharp = texture(uScene, vSt);
@@ -231,7 +242,8 @@ void main() {
   float keep = smoothstep(0.0, 0.7, y) - smoothstep(0.2, 1.0, y);
   vec4 col = mix(soft, sharp, keep);
   col.rgb += mix(1.0, -1.0, dither(px)) * uGrain * (4.0 / 255.0) * col.a;
-  outColor = vec4(min(col.rgb, vec3(col.a)), col.a);
+  if (any(isnan(col))) col = sharp;
+  outColor = vec4(clamp(min(col.rgb, vec3(col.a)), 0.0, 1.0), clamp(col.a, 0.0, 1.0));
 }`;
 
 function start() {
