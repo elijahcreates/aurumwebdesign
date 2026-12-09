@@ -23,7 +23,7 @@ img, svg { display: block; }
 .nav-in { display: flex; align-items: center; height: 76px; gap: 36px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.04em; }
 /* the Au mark: the gold periodic-table tile photo */
-.mark { display: block; width: 36px; height: 36px; flex: none; border-radius: 6px; object-fit: cover; box-shadow: 0 1px 3px rgba(70, 45, 10, 0.3); }
+.mark { display: block; width: 32px; height: 36px; flex: none; filter: drop-shadow(0 1px 1.5px rgba(70, 45, 10, 0.3)); }
 .mark .n { top: 3px; left: 4px; }
 .mark .w { top: 3px; right: 5px; }
 .mark .g { bottom: 3px; left: 0; right: 2px; text-align: center; font-size: 4.5px; }
