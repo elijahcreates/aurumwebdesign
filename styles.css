@@ -8,7 +8,7 @@
   --gold: #c9892a;
   --gold-2: #e8a33d;
   --navy: #0a2540;
-  --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --max: 1080px;
 }
 * { box-sizing: border-box; }
@@ -37,6 +37,8 @@ img, svg { display: block; }
 .pill .wa { width: 1.1em; height: 1.1em; fill: currentColor; }
 .pill-dark { background: var(--ink); color: #fff; }
 .pill-dark:hover { background: #1a3a5c; }
+.pill-blurple { background: #533afd; color: #fff; }
+.pill-blurple:hover { background: #4434d4; }
 .pill-line { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); background: rgba(255, 255, 255, 0.7); }
 .pill-line:hover { box-shadow: inset 0 0 0 1px #c1c9d2; }
 .pill-light { background: #fff; color: var(--ink); }
