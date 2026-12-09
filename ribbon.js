@@ -20,37 +20,47 @@ const K = {
 };
 
 // the palette, painted on a 2D canvas: u runs round the strip (front face 0–0.48, rim at 0.5,
-// back face 0.52–1), v runs along it. Dyed bands across u, a few soft clouds of colour on top,
-// then a heavy blur for the dyed-silk look. On screen the broad sheet shows u ≈ 0–0.35
-// (lilac edge, then orange, then pink) and the ribbon on the right shows the back face.
-const BANDS = [
-  // [u, colour]
-  [0.00, "#c3c8ff"], [0.04, "#b4b0ff"], [0.10, "#ffb04a"], [0.17, "#ff9a22"], [0.24, "#ff8a2a"],
-  [0.30, "#ff6f8a"], [0.37, "#ff5fb4"], [0.45, "#ff70c8"], [0.50, "#ffd9b8"],
-  [0.55, "#ffae55"], [0.63, "#ff9a3c"], [0.72, "#ff7aa8"], [0.80, "#ff66c2"], [0.90, "#a874ff"], [1.00, "#7d5cff"],
+// back face 0.52–1), v runs along it. On screen the broad sheet shows u ≈ 0–0.35 and the
+// ribbon on the right shows the back face. A light, widely spaced base wash, then large
+// translucent clouds of colour laid over it with a heavy blur, so every hue melts into the next.
+const WASH = [
+  // [u, colour] — peach, soft orange, rose, lavender and violet; no two strong hues side by side
+  [0.00, "#b6b2ff"], [0.03, "#cbaefa"], [0.07, "#ffaa86"], [0.11, "#ff9852"], [0.19, "#ff8e4c"],
+  [0.27, "#ff8282"], [0.35, "#ff76b6"], [0.45, "#ea8ade"], [0.50, "#ffd6c4"], [0.56, "#ffb486"], [0.65, "#ff9a90"],
+  [0.74, "#ff86c2"], [0.84, "#cc8ef2"], [0.93, "#9f80f2"], [1.00, "#8a70f0"],
 ];
 const CLOUDS = [
-  // [u, v, radius, colour, strength]
-  [0.12, 0.90, 0.16, "#ffc070", 0.8], [0.20, 0.55, 0.14, "#ff7e2a", 0.7], [0.27, 0.78, 0.12, "#ff6aa0", 0.6],
-  [0.08, 0.35, 0.14, "#d0b8ff", 0.7], [0.34, 0.40, 0.14, "#ff58b0", 0.6], [0.60, 0.70, 0.16, "#ffc08a", 0.6],
-  [0.76, 0.30, 0.16, "#ff5fbf", 0.6], [0.88, 0.80, 0.16, "#9b6dff", 0.6], [0.66, 0.15, 0.14, "#ff8f3a", 0.6],
+  // [u, v, radius, colour, opacity] — big, soft and overlapping
+  [0.11, 0.85, 0.24, "#ffb48a", 0.35], [0.18, 0.50, 0.28, "#ff924a", 0.45], [0.26, 0.80, 0.26, "#ff8aac", 0.40],
+  [0.02, 0.30, 0.12, "#c6b8ff", 0.50], [0.33, 0.30, 0.28, "#f78ac8", 0.40], [0.22, 0.10, 0.26, "#ffb08c", 0.40],
+  [0.40, 0.65, 0.24, "#de9cec", 0.35], [0.58, 0.75, 0.30, "#ffc2a0", 0.45], [0.70, 0.35, 0.28, "#ff8eba", 0.40],
+  [0.80, 0.85, 0.26, "#d496f0", 0.40], [0.90, 0.40, 0.30, "#9a80f4", 0.45], [0.64, 0.05, 0.26, "#ffaa80", 0.35],
 ];
 
 function paintPalette() {
-  const S = 512, c = document.createElement("canvas");
+  const S = 512, PAD = 96, c = document.createElement("canvas");
   c.width = c.height = S;
-  const g = c.getContext("2d");
-  const lin = g.createLinearGradient(0, 0, S, 0);
-  for (const [u, col] of BANDS) lin.addColorStop(u, col);
-  g.fillStyle = lin; g.fillRect(0, 0, S, S);
-  if ("filter" in g) g.filter = "blur(24px)";
+  // paint on a larger sheet and keep the middle, so the blur never thins out at the borders
+  const big = document.createElement("canvas");
+  big.width = big.height = S + 2 * PAD;
+  const g = big.getContext("2d");
+  const lin = g.createLinearGradient(PAD, 0, PAD + S, 0);
+  for (const [u, col] of WASH) lin.addColorStop(u, col);
+  g.fillStyle = lin; g.fillRect(0, 0, big.width, big.height);
+  if ("filter" in g) g.filter = "blur(36px)";
   for (const [u, v, r, col, a] of CLOUDS) {
-    const x = u * S, y = (1 - v) * S, rad = r * S;
-    const grd = g.createRadialGradient(x, y, 0, x, y, rad);
-    grd.addColorStop(0, col); grd.addColorStop(1, col + "00");
-    g.globalAlpha = a; g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    for (const dv of [-1, 0, 1]) {
+      const x = PAD + u * S, y = PAD + (1 - v) * S + dv * S, rad = r * S;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      grd.addColorStop(0, col); grd.addColorStop(0.55, col + "88"); grd.addColorStop(1, col + "00");
+      g.globalAlpha = a; g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    }
   }
   g.globalAlpha = 1;
+  const out = c.getContext("2d");
+  if ("filter" in out) out.filter = "blur(10px)";              // one last diffusion pass
+  out.drawImage(big, -PAD, -PAD);
+  if ("filter" in out) { out.filter = "none"; out.globalAlpha = 0.55; out.drawImage(big, -PAD, -PAD); out.globalAlpha = 1; }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.NoColorSpace;
   t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
@@ -151,7 +161,16 @@ uniform float uDevToFrame; // device pixels -> frame units (to keep the glow siz
 out vec4 outColor;
 ${NOISE}
 void main() {
-  vec3 col = texture(uPalette, vUv).rgb;
+  // painterly colour: the palette is read through a slow, cloudy warp and averaged across a
+  // small spread, so neighbouring hues bleed into each other instead of meeting at a line
+  vec2 q = vUv * vec2(3.0, 1.4);
+  vec2 warp = vec2(silkNoise(q + vec2(1.7, 4.2)), silkNoise(q * 1.3 + vec2(7.3, 2.9)));
+  vec2 puv = vUv + warp * vec2(0.035, 0.07);
+  vec3 col = 0.4 * texture(uPalette, puv).rgb
+           + 0.2 * texture(uPalette, puv + vec2(0.025, 0.02)).rgb
+           + 0.2 * texture(uPalette, puv - vec2(0.025, 0.02)).rgb
+           + 0.2 * texture(uPalette, puv + vec2(-0.012, 0.05)).rgb;
+  col = mix(col, vec3(1.0, 0.965, 0.955), 0.02);          // a breath of pearl: lighter, airier
 
   // the glow: how fast v moves per frame unit down the screen. Where the silk turns away or
   // folds over, v slows or reverses and the surface lifts toward white.
@@ -167,13 +186,16 @@ void main() {
   float threads = silkNoise(fp) * 0.5 + 0.5;
   float fine = 1.0 - smoothstep(0.45, 0.9, fwidth(fp.x));
   float edges = 1.0 - 0.65 * pow(4.0 * vUv.x * (1.0 - vUv.x), uFibre.w);  // strongest near the edges, never gone
-  col += threads * uFibre.x * (1.0 - col.b * uFibre.z) * g * edges * fine;
+  // fibres catch light as a pale pearly sheen rather than pushing the colour toward yellow
+  float sheen = threads * uFibre.x * (1.0 - col.b * uFibre.z) * g * edges * fine;
+  col = mix(col, vec3(1.0, 0.95, 0.94), sheen);
 
-  col += (1.0 - g) * uGlow.w;
+  col = mix(col, vec3(1.0, 0.97, 0.97), (1.0 - g) * uGlow.w);  // soft luminous folds
   // the strip's open long edges (u = 0 and u = 1) fade over about a pixel, so a moving edge
   // glides instead of stepping from one anti-aliasing sample to the next
   float aw = fwidth(vUv.x) * 1.2 + 1e-6;
   float alpha = smoothstep(0.0, aw, vUv.x) * smoothstep(0.0, aw, 1.0 - vUv.x);
+  alpha *= 0.96;                                          // a touch of translucency
   outColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha);
 }`;
 
