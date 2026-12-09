@@ -24,17 +24,17 @@ const K = {
 // ribbon on the right shows the back face. A light, widely spaced base wash, then large
 // translucent clouds of colour laid over it with a heavy blur, so every hue melts into the next.
 const WASH = [
-  // [u, colour] — lavender, peach, orange, rose and violet; no two strong hues side by side
-  [0.00, "#a8a6ff"], [0.03, "#c09ffa"], [0.07, "#ff9c74"], [0.11, "#ff8a3e"], [0.19, "#ff8036"],
-  [0.27, "#ff7272"], [0.35, "#ff64ac"], [0.45, "#e278da"], [0.50, "#ffcdb6"], [0.56, "#ffa46a"], [0.65, "#ff887e"],
-  [0.74, "#ff72b6"], [0.84, "#bd7af2"], [0.93, "#8e6ef2"], [1.00, "#7a5ef0"],
+  // [u, colour] — peach, soft orange, rose, lavender and violet; no two strong hues side by side
+  [0.00, "#b6b2ff"], [0.03, "#cbaefa"], [0.07, "#ffaa86"], [0.11, "#ff9852"], [0.19, "#ff8e4c"],
+  [0.27, "#ff8282"], [0.35, "#ff76b6"], [0.45, "#ea8ade"], [0.50, "#ffd6c4"], [0.56, "#ffb486"], [0.65, "#ff9a90"],
+  [0.74, "#ff86c2"], [0.84, "#cc8ef2"], [0.93, "#9f80f2"], [1.00, "#8a70f0"],
 ];
 const CLOUDS = [
   // [u, v, radius, colour, opacity] — big, soft and overlapping
-  [0.11, 0.85, 0.24, "#ffa878", 0.35], [0.18, 0.50, 0.28, "#ff8638", 0.45], [0.26, 0.80, 0.26, "#ff789c", 0.40],
-  [0.02, 0.30, 0.12, "#b8a8ff", 0.50], [0.33, 0.30, 0.28, "#f478c0", 0.40], [0.22, 0.10, 0.26, "#ffa47a", 0.40],
-  [0.40, 0.65, 0.24, "#d68ae8", 0.35], [0.58, 0.75, 0.30, "#ffb68c", 0.45], [0.70, 0.35, 0.28, "#ff7cb0", 0.40],
-  [0.80, 0.85, 0.26, "#c884ee", 0.40], [0.90, 0.40, 0.30, "#8a6ef4", 0.45], [0.64, 0.05, 0.26, "#ff9a6a", 0.35],
+  [0.11, 0.85, 0.24, "#ffb48a", 0.35], [0.18, 0.50, 0.28, "#ff924a", 0.45], [0.26, 0.80, 0.26, "#ff8aac", 0.40],
+  [0.02, 0.30, 0.12, "#c6b8ff", 0.50], [0.33, 0.30, 0.28, "#f78ac8", 0.40], [0.22, 0.10, 0.26, "#ffb08c", 0.40],
+  [0.40, 0.65, 0.24, "#de9cec", 0.35], [0.58, 0.75, 0.30, "#ffc2a0", 0.45], [0.70, 0.35, 0.28, "#ff8eba", 0.40],
+  [0.80, 0.85, 0.26, "#d496f0", 0.40], [0.90, 0.40, 0.30, "#9a80f4", 0.45], [0.64, 0.05, 0.26, "#ffaa80", 0.35],
 ];
 
 function paintPalette() {
@@ -170,7 +170,7 @@ void main() {
            + 0.2 * texture(uPalette, puv + vec2(0.025, 0.02)).rgb
            + 0.2 * texture(uPalette, puv - vec2(0.025, 0.02)).rgb
            + 0.2 * texture(uPalette, puv + vec2(-0.012, 0.05)).rgb;
-  col = mix(col, vec3(1.0, 0.965, 0.955), 0.01);          // a breath of pearl: lighter, airier
+  col = mix(col, vec3(1.0, 0.965, 0.955), 0.02);          // a breath of pearl: lighter, airier
 
   // the glow: how fast v moves per frame unit down the screen. Where the silk turns away or
   // folds over, v slows or reverses and the surface lifts toward white.
@@ -195,7 +195,7 @@ void main() {
   // glides instead of stepping from one anti-aliasing sample to the next
   float aw = fwidth(vUv.x) * 1.2 + 1e-6;
   float alpha = smoothstep(0.0, aw, vUv.x) * smoothstep(0.0, aw, 1.0 - vUv.x);
-  alpha *= 0.98;                                          // a touch of translucency
+  alpha *= 0.96;                                          // a touch of translucency
   outColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha);
 }`;
 
