@@ -77,7 +77,9 @@ img, svg { display: block; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
 /* Client names slide slowly sideways, like a logo carousel */
 .clients { margin-top: 96px; overflow: hidden; max-width: 560px; margin-left: max(24px, calc((100vw - var(--max)) / 2 + 24px)); padding: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 85%, transparent); }
-.clients-track { display: flex; gap: 56px; width: max-content; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; color: #8792a2; white-space: nowrap; animation: clientsSlide 22s linear infinite; }
+.clients-track { display: flex; width: max-content; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; color: #8792a2; white-space: nowrap; animation: clientsSlide 44s linear infinite; }
+/* each name carries its own trailing space (no flex gap), so the two halves are exactly equal and the loop never jumps */
+.clients-track span { padding-right: 56px; }
 @keyframes clientsSlide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .clients-track { animation: none; } }
 
@@ -155,7 +157,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .hero h1 { max-width: none; }
   .clients { margin-top: 60px; max-width: none; margin-left: 18px; margin-right: 18px; }
   .strip { margin-top: 56px; }
-  .clients-track { gap: 36px; font-size: 1rem; }
+  .clients-track { font-size: 1rem; }
+  .clients-track span { padding-right: 36px; }
   .block { padding: 80px 0; }
   .work-grid, .price, .faq { grid-template-columns: 1fr; gap: 24px; }
   .work-wide img { aspect-ratio: 16 / 10; }
