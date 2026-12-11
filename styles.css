@@ -81,7 +81,7 @@ img, svg { display: block; }
 /* each name carries its own trailing space (no flex gap), so the two halves are exactly equal and the loop never jumps */
 .clients-track > span { padding-right: 56px; display: inline-flex; align-items: center; }
 .clients-track { align-items: center; }
-.cl-walders img { display: block; height: 31px; width: auto; }
+.cl-walders img { display: block; height: 40px; width: auto; margin: -3px 0; }
 /* Paradise Flowers lockup, as on their site: P mark, PARADISE in Cormorant, FLOWERS in thin spaced Jost */
 .cl-pf { gap: 10px; }
 .cl-pf img { display: block; width: 38px; height: 38px; }
