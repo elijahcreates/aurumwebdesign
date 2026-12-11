@@ -22,7 +22,7 @@
 
   const FRAG = `precision highp float;
     varying vec2 uv;
-    uniform sampler2D uH; uniform vec2 uTx; uniform float uT, uAsp, uK, uMA; uniform vec2 uM, uL;
+    uniform sampler2D uH; uniform vec2 uTx; uniform float uT, uAsp, uK, uMA; uniform vec2 uM, uL, uDir, uSh;
 
     float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -33,7 +33,31 @@
     void main(){
       vec4 s = texture2D(uH, uv);
       float m = s.g;
-      if (m < .003) { gl_FragColor = vec4(0.); return; }
+
+      // 1) soft cast shadow on the navy, offset away from the light
+      float sa = texture2D(uH, uv - uSh).a * .6;
+      vec4 acc = vec4(vec3(0., .01, .03) * sa, sa);
+
+      // 2) extruded side wall: march back toward the face to find how deep this pixel sits
+      float side = 0., fr = 0.;
+      for (int i = 1; i <= 18; i++) {
+        float k = float(i) / 18.;
+        float mm = texture2D(uH, uv - uDir * k).g;
+        if (mm > side) { side = mm; fr = k; }
+        if (side > .98) break;
+      }
+      if (side > .003) {
+        float band = .5 + .5 * sin((uv.x * uAsp * 2.3 + uv.y * 1.4) * 6.2832 - uT * .05);
+        vec3 sc = mix(vec3(.58, .4, .13), vec3(.17, .1, .025), smoothstep(0., 1., fr));
+        sc *= .82 + .3 * band;
+        sc += vec3(.35, .26, .1) * exp(-fr * 22.);   // light catching the front edge of the wall
+        acc = vec4(sc * side, side) + acc * (1. - side);
+      }
+
+      if (m < .003) {
+        acc.rgb *= .72;
+        gl_FragColor = acc; return;
+      }
 
       // surface normal from the height field: rounded, cast-metal letters
     #ifdef HALF
@@ -71,14 +95,21 @@
       vec3 L = normalize(vec3(uL, .9));
       vec3 hv = normalize(L + vec3(0., 0., 1.));
       float spec = pow(max(dot(n, hv), 0.), 70.);
-      col += vec3(1., .88, .66) * spec * .38;
-      col *= .55 + .45 * n.z;
+      col += vec3(1., .88, .66) * spec * .42;
+      // rim light on the edges that face the key light, deep shade on the far edges
+      float facing = dot(normalize(n.xy + 1e-4), normalize(-uDir));
+      float edge = 1. - n.z;
+      col += vec3(1., .86, .58) * pow(edge, 1.6) * max(facing, 0.) * .55;
+      col *= 1. - pow(edge, 1.3) * max(-facing, 0.) * .65;
+      col *= .5 + .5 * n.z;
       col *= .86 + .22 * (1. - uv.y);
 
       // keep the foreground text clearly readable: the metal sits a little deeper behind the copy
       vec2 cd = (uv - vec2(.5, .52)) * vec2(uAsp * .55, 1.6);
-      col *= .72 * (1. - .32 * exp(-dot(cd, cd) * 2.2));
-      gl_FragColor = vec4(col * m, m);
+      float dim = .72 * (1. - .32 * exp(-dot(cd, cd) * 2.2));
+      col *= dim;
+      acc.rgb *= dim;
+      gl_FragColor = vec4(col * m, m) + acc * (1. - m);
     }`;
 
   // half-float heights give a perfectly smooth surface; plain 8-bit normals are the fallback
@@ -116,7 +147,7 @@
   gl.enableVertexAttribArray(aP);
   gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ["uH", "uTx", "uT", "uAsp", "uK", "uMA", "uM", "uL"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
+  ["uH", "uTx", "uT", "uAsp", "uK", "uMA", "uM", "uL", "uDir", "uSh"].forEach((k) => (U[k] = gl.getUniformLocation(prog, k)));
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -163,7 +194,7 @@
     const box = range.getBoundingClientRect();
     if (!box.width) return false;
 
-    const pad = Math.round(fs * 0.08);
+    const pad = Math.round(fs * 0.15);
     const cssW = Math.ceil(box.width + pad * 2), cssH = Math.ceil(box.height + pad * 2);
     const left = box.left - host.left - pad, top = box.top - host.top - pad;
     canvas.style.left = left + "px";
@@ -196,14 +227,15 @@
     for (let i = 0; i < mask.length; i++) mask[i] = img[i * 4 + 3] / 255;
 
     // height: a broad dome for molten volume plus a tighter roll at the edges
-    const big = Math.max(2, Math.round(fs * 0.05 * ts));
-    const small = Math.max(1, Math.round(fs * 0.014 * ts));
+    const big = Math.max(2, Math.round(fs * 0.045 * ts));
+    const small = Math.max(1, Math.round(fs * 0.012 * ts));
     const hb = blur(mask, tw, th, big, 3);
     const hs = blur(mask, tw, th, small, 2);
     const hgt = new Float32Array(tw * th);
     for (let i = 0; i < mask.length; i++) hgt[i] = hb[i] * 0.72 + hs[i] * 0.28;
     // normals in float, then packed: R = nx, B = ny, G = letter coverage
-    const kk = (big + small) * 0.6;
+    const kk = (big + small) * 1.05;
+    const shadow = blur(mask, tw, th, Math.max(2, Math.round(fs * 0.045 * ts)), 3);
     const out = new Uint8Array(tw * th * 4);
     const hd = HALF ? new Uint16Array(tw * th * 4) : null;
     for (let y = 0; y < th; y++) {
@@ -214,11 +246,11 @@
         let nx = -gx * kk, ny = -gy * kk;
         const l = Math.hypot(nx, ny, 1);
         nx /= l; ny /= l;
-        if (hd) { hd[i * 4] = toHalf(nx * 0.5 + 0.5); hd[i * 4 + 1] = toHalf(mask[i]); hd[i * 4 + 2] = toHalf(ny * 0.5 + 0.5); hd[i * 4 + 3] = 0x3c00; }
+        if (hd) { hd[i * 4] = toHalf(nx * 0.5 + 0.5); hd[i * 4 + 1] = toHalf(mask[i]); hd[i * 4 + 2] = toHalf(ny * 0.5 + 0.5); hd[i * 4 + 3] = toHalf(shadow[i]); }
         out[i * 4] = Math.round((nx * 0.5 + 0.5) * 255);
         out[i * 4 + 1] = Math.round(mask[i] * 255);
         out[i * 4 + 2] = Math.round((ny * 0.5 + 0.5) * 255);
-        out[i * 4 + 3] = 255;
+        out[i * 4 + 3] = Math.round(shadow[i] * 255);
       }
     }
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -238,6 +270,10 @@
     gl.uniform2f(U.uTx, 1 / tw, 1 / th);
     gl.uniform1f(U.uAsp, asp);
     gl.uniform1f(U.uK, K);
+    // depth goes down and slightly right, as if lit from the upper left
+    const dx = 0.38, dy = 0.92, depth = fs * 0.06, shOff = fs * 0.1;
+    gl.uniform2f(U.uDir, dx * depth / cssW, dy * depth / cssH);
+    gl.uniform2f(U.uSh, dx * shOff / cssW, dy * shOff / cssH);
     if (!canvas.parentNode) word.appendChild(canvas);
     word.classList.add("is-gold");
     ready = true;
