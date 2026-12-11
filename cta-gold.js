@@ -48,9 +48,9 @@
       }
       if (side > .003) {
         float band = .5 + .5 * sin((uv.x * uAsp * 2.3 + uv.y * 1.4) * 6.2832 - uT * .05);
-        vec3 sc = mix(vec3(.58, .4, .13), vec3(.17, .1, .025), smoothstep(0., 1., fr));
+        vec3 sc = mix(vec3(.5, .4, .25), vec3(.14, .1, .055), smoothstep(0., 1., fr));
         sc *= .82 + .3 * band;
-        sc += vec3(.35, .26, .1) * exp(-fr * 22.);   // light catching the front edge of the wall
+        sc += vec3(.32, .28, .2) * exp(-fr * 22.);   // light catching the front edge of the wall
         acc = vec4(sc * side, side) + acc * (1. - side);
       }
 
@@ -86,7 +86,7 @@
       vec2 R = 2. * n.z * n.xy;
       float b = R.y * 1.25 + R.x * .45 + f * 1.35 - uT * .012;
       float st = smoothstep(.12, .96, .5 + .5 * sin(b * 5.2));
-      vec3 c0 = vec3(.27, .15, .045), c1 = vec3(.62, .39, .12), c2 = vec3(.91, .65, .27), c3 = vec3(1., .88, .6);
+      vec3 c0 = vec3(.27, .185, .09), c1 = vec3(.63, .48, .27), c2 = vec3(.9, .77, .53), c3 = vec3(1., .95, .84);
       vec3 col = mix(c0, c1, smoothstep(0., .38, st));
       col = mix(col, c2, smoothstep(.34, .72, st));
       col = mix(col, c3, smoothstep(.7, 1., st));
@@ -95,18 +95,18 @@
       vec3 L = normalize(vec3(uL, .9));
       vec3 hv = normalize(L + vec3(0., 0., 1.));
       float spec = pow(max(dot(n, hv), 0.), 70.);
-      col += vec3(1., .88, .66) * spec * .42;
+      col += vec3(1., .96, .88) * spec * .42;
       // rim light on the edges that face the key light, deep shade on the far edges
       float facing = dot(normalize(n.xy + 1e-4), normalize(-uDir));
       float edge = 1. - n.z;
-      col += vec3(1., .86, .58) * pow(edge, 1.6) * max(facing, 0.) * .32;
+      col += vec3(1., .94, .82) * pow(edge, 1.6) * max(facing, 0.) * .32;
       col *= 1. - pow(edge, 1.3) * max(-facing, 0.) * .4;
       col *= .66 + .34 * n.z;
       col *= .86 + .22 * (1. - uv.y);
 
       // keep the foreground text clearly readable: the metal sits a little deeper behind the copy
       vec2 cd = (uv - vec2(.5, .52)) * vec2(uAsp * .55, 1.6);
-      float dim = .78 * (1. - .48 * exp(-dot(cd, cd) * 1.6));
+      float dim = .74 * (1. - .5 * exp(-dot(cd, cd) * 1.6));
       col *= dim;
       acc.rgb *= dim;
       gl_FragColor = vec4(col * m, m) + acc * (1. - m);
