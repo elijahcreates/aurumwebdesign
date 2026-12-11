@@ -82,7 +82,8 @@ img, svg { display: block; }
 .clients-track span { padding-right: 56px; display: inline-flex; align-items: center; }
 .clients-track { align-items: center; }
 .cl-walders img { display: block; height: 31px; width: auto; }
-.cl-pf img { display: block; height: 1.25em; width: auto; margin-right: 1px; }
+.cl-pf { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.2em; color: #84a79b; }
+.cl-pf img { display: block; height: 24px; width: auto; margin-right: 3px; }
 .cl-villa { color: #47a2de; }
 @keyframes clientsSlide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .clients-track { animation: none; } }
