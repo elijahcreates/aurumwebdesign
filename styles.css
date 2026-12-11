@@ -54,7 +54,7 @@ img, svg { display: block; }
 .pill-block { width: 100%; justify-content: center; padding: 0.85em 1.1em; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; isolation: isolate; background: #fff; padding: 180px 0 91px; min-height: max(700px, calc(100vh + 91px)); min-height: max(700px, calc(100svh + 91px)); display: flex; flex-direction: column; }
+.hero { position: relative; overflow: hidden; isolation: isolate; background: #fff; padding: 180px 0 91px; min-height: max(700px, calc(100vh + 47px)); min-height: max(700px, calc(100svh + 47px)); display: flex; flex-direction: column; }
 .hero > .wrap { flex: none; }
 /* logo strip right under the buttons, between two hairlines that pass behind the silk */
 .strip { position: relative; z-index: -1; margin-top: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
