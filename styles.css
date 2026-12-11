@@ -85,6 +85,8 @@ img, svg { display: block; }
 
 /* Blocks */
 .block { padding: 110px 0; }
+/* cover the hero's last pixels: iPad Safari draws a dark hairline at the blended hero's bottom edge */
+.hero + .block { position: relative; margin-top: -2px; padding-top: 112px; background: #fff; }
 .block-tint { background: var(--tint); }
 .eyebrow { margin: 0 0 10px; font-size: 0.95rem; font-weight: 600; color: var(--gold); }
 h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
@@ -160,6 +162,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .clients-track { font-size: 1rem; }
   .clients-track span { padding-right: 36px; }
   .block { padding: 80px 0; }
+  .hero + .block { padding-top: 82px; }
   .work-grid, .price, .faq { grid-template-columns: 1fr; gap: 24px; }
   .work-wide img { aspect-ratio: 16 / 10; }
   .steps { grid-template-columns: 1fr 1fr; }
