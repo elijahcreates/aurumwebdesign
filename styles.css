@@ -140,6 +140,9 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   -webkit-text-stroke: max(0.005em, 1.5px) #d4a24e; paint-order: stroke fill;
   text-shadow: 0 0 0.01em rgba(201, 149, 74, 0.6), 0 0 0.04em rgba(176, 122, 54, 0.35), 0 0 0.12em rgba(150, 90, 40, 0.18); }
 .cta-in { position: relative; }
+/* liquid-gold version, drawn by cta-gold.js over the same letter shapes; the outlined text above stays as the fallback */
+.cta-word.is-gold { color: transparent; -webkit-text-stroke: 0; text-shadow: none; opacity: 1; }
+.cta-gold { position: absolute; display: block; pointer-events: none; }
 .cta h2 { max-width: 14ch; color: #fff; }
 .cta p { margin: 0; color: #adbdcc; font-size: 1.15rem; }
 .cta .hero-cta { justify-content: center; }
