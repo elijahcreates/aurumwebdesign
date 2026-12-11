@@ -35,7 +35,7 @@
       float m = s.g;
 
       // 1) soft cast shadow on the navy, offset away from the light
-      float sa = texture2D(uH, uv - uSh).a * .6;
+      float sa = texture2D(uH, uv - uSh).a * .45;
       vec4 acc = vec4(vec3(0., .01, .03) * sa, sa);
 
       // 2) extruded side wall: march back toward the face to find how deep this pixel sits
@@ -74,7 +74,7 @@
       float t = uT * .035;
       vec2 w = vec2(fbm(q + vec2(t, -t * .6)), fbm(q + vec2(-t * .7, t) + 5.2));
       float f = fbm(q * 1.15 + w * 1.9 + vec2(t * .4, 0.));
-      n.xy += (w - .5) * .24;
+      n.xy += (w - .5) * .42;
 
       // cursor: a soft, slowly fading swell in the metal
       vec2 d = (uv - uM) * vec2(uAsp, 1.);
@@ -84,9 +84,9 @@
 
       // reflected environment: soft studio bands, like a polished bar under softboxes
       vec2 R = 2. * n.z * n.xy;
-      float b = R.y * 1.25 + R.x * .45 + f * 1.05 - uT * .012;
+      float b = R.y * 1.25 + R.x * .45 + f * 1.35 - uT * .012;
       float st = smoothstep(.12, .96, .5 + .5 * sin(b * 5.2));
-      vec3 c0 = vec3(.3, .19, .06), c1 = vec3(.6, .42, .14), c2 = vec3(.87, .66, .29), c3 = vec3(1., .89, .62);
+      vec3 c0 = vec3(.27, .15, .045), c1 = vec3(.62, .39, .12), c2 = vec3(.91, .65, .27), c3 = vec3(1., .88, .6);
       vec3 col = mix(c0, c1, smoothstep(0., .38, st));
       col = mix(col, c2, smoothstep(.34, .72, st));
       col = mix(col, c3, smoothstep(.7, 1., st));
@@ -99,14 +99,14 @@
       // rim light on the edges that face the key light, deep shade on the far edges
       float facing = dot(normalize(n.xy + 1e-4), normalize(-uDir));
       float edge = 1. - n.z;
-      col += vec3(1., .86, .58) * pow(edge, 1.6) * max(facing, 0.) * .55;
-      col *= 1. - pow(edge, 1.3) * max(-facing, 0.) * .65;
-      col *= .5 + .5 * n.z;
+      col += vec3(1., .86, .58) * pow(edge, 1.6) * max(facing, 0.) * .32;
+      col *= 1. - pow(edge, 1.3) * max(-facing, 0.) * .4;
+      col *= .66 + .34 * n.z;
       col *= .86 + .22 * (1. - uv.y);
 
       // keep the foreground text clearly readable: the metal sits a little deeper behind the copy
       vec2 cd = (uv - vec2(.5, .52)) * vec2(uAsp * .55, 1.6);
-      float dim = .72 * (1. - .32 * exp(-dot(cd, cd) * 2.2));
+      float dim = .78 * (1. - .48 * exp(-dot(cd, cd) * 1.6));
       col *= dim;
       acc.rgb *= dim;
       gl_FragColor = vec4(col * m, m) + acc * (1. - m);
@@ -227,14 +227,14 @@
     for (let i = 0; i < mask.length; i++) mask[i] = img[i * 4 + 3] / 255;
 
     // height: a broad dome for molten volume plus a tighter roll at the edges
-    const big = Math.max(2, Math.round(fs * 0.045 * ts));
+    const big = Math.max(2, Math.round(fs * 0.03 * ts));
     const small = Math.max(1, Math.round(fs * 0.012 * ts));
     const hb = blur(mask, tw, th, big, 3);
     const hs = blur(mask, tw, th, small, 2);
     const hgt = new Float32Array(tw * th);
-    for (let i = 0; i < mask.length; i++) hgt[i] = hb[i] * 0.72 + hs[i] * 0.28;
+    for (let i = 0; i < mask.length; i++) hgt[i] = hb[i] * 0.35 + hs[i] * 0.65;
     // normals in float, then packed: R = nx, B = ny, G = letter coverage
-    const kk = (big + small) * 1.05;
+    const kk = (big + small) * 0.5;
     const shadow = blur(mask, tw, th, Math.max(2, Math.round(fs * 0.045 * ts)), 3);
     const out = new Uint8Array(tw * th * 4);
     const hd = HALF ? new Uint16Array(tw * th * 4) : null;
@@ -271,7 +271,7 @@
     gl.uniform1f(U.uAsp, asp);
     gl.uniform1f(U.uK, K);
     // depth goes down and slightly right, as if lit from the upper left
-    const dx = 0.38, dy = 0.92, depth = fs * 0.06, shOff = fs * 0.1;
+    const dx = 0.38, dy = 0.92, depth = fs * 0.032, shOff = fs * 0.065;
     gl.uniform2f(U.uDir, dx * depth / cssW, dy * depth / cssH);
     gl.uniform2f(U.uSh, dx * shOff / cssW, dy * shOff / cssH);
     if (!canvas.parentNode) word.appendChild(canvas);

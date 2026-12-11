@@ -132,7 +132,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .faq-list p { margin: 0; padding: 0 22px 18px; color: var(--ink-2); }
 
 /* Final call to action */
-.cta { position: relative; overflow: hidden; padding: 130px 0; background: var(--navy); color: #fff; text-align: center; }
+.cta { position: relative; overflow: hidden; padding: 130px 0; background: #080f1f; color: #fff; text-align: center; }
 .cta-in { display: flex; flex-direction: column; align-items: center; }
 /* a giant backlit "Aurum": deep navy letters, a thin gold rim and a warm halo */
 .cta-word { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; user-select: none;
@@ -143,9 +143,18 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* liquid-gold version, drawn by cta-gold.js over the same letter shapes; the outlined text above stays as the fallback */
 .cta-word.is-gold { color: transparent; -webkit-text-stroke: 0; text-shadow: none; opacity: 1; }
 .cta-gold { position: absolute; display: block; pointer-events: none; }
-.cta h2 { max-width: 14ch; color: #fff; }
-.cta p { margin: 0; color: #adbdcc; font-size: 1.15rem; }
-.cta .hero-cta { justify-content: center; }
+.cta h2 { max-width: 14ch; margin-bottom: 16px; color: #fff; text-shadow: 0 2px 28px rgba(8, 15, 31, 0.7); }
+.cta p { margin: 0; color: #c2ccd8; font-size: 1.15rem; text-shadow: 0 1px 18px rgba(8, 15, 31, 0.8); }
+.cta .hero-cta { justify-content: center; gap: 12px; margin-top: 42px; }
+/* contact buttons: quiet frosted glass with a hairline border that warms to gold on hover */
+.cta .pill-light { padding: calc(0.62em - 1px) calc(1.25em - 1px); border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #fff; font-weight: 500;
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 30px -14px rgba(0, 0, 0, 0.6);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; }
+.cta .pill-light:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(226, 190, 120, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 32px -14px rgba(218, 160, 70, 0.45); transform: translateY(-1px); }
+.cta .pill-light:focus-visible { outline: 2px solid rgba(226, 190, 120, 0.8); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .cta .pill-light, .cta .pill-light:hover { transition: none; transform: none; } }
 
 /* Footer */
 .foot { padding: 34px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
