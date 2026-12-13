@@ -145,7 +145,6 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 }
 .proc-pin > .wrap { width: 100%; }
 @media (max-height: 560px) { #process { height: auto; } .proc-pin { position: relative; height: auto; padding: 80px 0; } }
-#process h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 28px; background: #f0782a; }
 .proc-cta { display: flex; justify-content: center; margin-top: 64px; }
 .pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
 .pill-peri:hover { background: #5a6fe8; }
