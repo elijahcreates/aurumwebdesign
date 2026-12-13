@@ -135,7 +135,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* the section is tall; its content stays pinned on screen while you scroll through it, and the
    active dot steps from Discover to Launch (script.js sets .on) */
 #process { position: relative; padding: 0; background: #fefefe; }
-.proc-pin { position: relative; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; isolation: isolate;
+.proc-pin { position: relative; height: 100vh; height: 100lvh; display: flex; align-items: center; overflow: hidden; isolation: isolate;
   /* the waves from the mockup picture: its top and bottom bands, each pinned to an edge at full width */
   background-color: #fefefe;
   background-image: url("process-top.png?v=4"), url("process-bottom.png?v=4");
