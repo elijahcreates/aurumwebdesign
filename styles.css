@@ -133,6 +133,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps b { color: var(--ink); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
 
 /* FAQ */
+#faq { position: relative; overflow: hidden; isolation: isolate; }
+.silk { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; pointer-events: none; }
 .faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 60px; align-items: start; }
 .faq-list { display: grid; gap: 10px; }
 .faq-list details { border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
