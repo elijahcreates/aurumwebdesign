@@ -161,13 +161,14 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 @keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
 .steps .hop { display: none; position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
   pointer-events: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55); }
-/* the rocket beside Launch: grey and grounded until the pulse arrives, then it lifts off and hovers */
+/* the rocket beside Launch: grey and grounded until the pulse arrives, then it rumbles and takes off out of sight */
 .rocket { display: inline-block; width: 32px; height: 32px; margin-left: 8px; vertical-align: -7px; color: #c3c8d0; overflow: visible; transition: color 0.4s; }
 .rocket .flame { fill: url(#exhaust); opacity: 0; transform-origin: 12px 18px; transform-box: view-box; }
-.steps li.on .rocket { color: var(--on); animation: rocketLift 1.5s cubic-bezier(.3,0,.2,1) forwards, rocketBob 2.6s ease-in-out 1.5s infinite; }
-.steps li.on .rocket .flame { opacity: 1; animation: flame 0.18s ease-in-out infinite alternate; }
-@keyframes rocketLift { 0% { translate: 0 0; } 18% { translate: 0 3px; } 100% { translate: 0 -18px; } }
-@keyframes rocketBob { 0%, 100% { translate: 0 -18px; } 50% { translate: 0 -23px; } }
+.steps li.on .rocket { color: var(--on); animation: rocketRumble 0.07s linear 0.15s 8 alternate, rocketLaunch 2.2s cubic-bezier(.5,0,.85,.35) 0.7s forwards; }
+.steps li.on .rocket .flame { opacity: 1; animation: flame 0.18s ease-in-out infinite alternate, flameGrow 1s ease-in 0.7s forwards; }
+@keyframes rocketRumble { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes rocketLaunch { 0% { translate: 0 0; opacity: 1; } 8% { translate: 0 3px; } 75% { opacity: 1; } 100% { translate: 0 -110vh; opacity: 0; } }
+@keyframes flameGrow { to { transform: scale(1.3, 2.2); } }
 @keyframes flame { from { scale: 1 0.8; } to { scale: 1 1.25; } }
 @media (prefers-reduced-motion: reduce) {
   .steps li.on .rocket, .steps li.on .rocket .flame { animation: none; }
