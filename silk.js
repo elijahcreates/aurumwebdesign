@@ -124,6 +124,12 @@
       // crisp bright edges on the big sheets
       { a0: -1.4, a1: -1.34, r0: 0.1, r1: 0.6, curl: 0.42, n: 40, alpha: 0.26, soft: 0.3, darkMix: 0 },
       { a0: 3.33, a1: 3.4, r0: 0.1, r1: 0.62, curl: 0.35, n: 34, alpha: 0.22, soft: 0.3, darkMix: 0 },
+      // counter-sheets curling the other way, filling the gaps between the main sheets so
+      // threads cross each other there
+      { a0: 3.75, a1: 4.4, r0: 0.08, r1: 0.6, curl: -0.5, n: 420, alpha: 0.15, fill: 0.1 },   // upper left
+      { a0: -1.05, a1: -0.55, r0: 0.08, r1: 0.55, curl: -0.55, n: 380, alpha: 0.14, fill: 0.1 }, // top, right of middle
+      { a0: 2.45, a1: 3.05, r0: 0.08, r1: 0.65, curl: -0.4, n: 420, alpha: 0.15, fill: 0.1 },  // lower left
+      { a0: 1.05, a1: 1.55, r0: 0.08, r1: 0.6, curl: -0.45, n: 380, alpha: 0.14, fill: 0.08 },  // bottom right
     ];
     for (const o of fans) { o.cx = CX; o.cy = CY; if (o.fill) sheet(o, W, H, S); fan(o, W, H, S); }
 
