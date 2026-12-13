@@ -187,10 +187,13 @@
     lastTop = Math.abs(top) <= 1 ? 0 : top;
   }, { passive: true });
 
+  // the chat assistant scrolls and takes typing on its own, so nothing in it steps the dot
+  const inChat = (e) => !!(e.target && e.target.closest && e.target.closest(".chat"));
+
   // touch: while held, the finger doesn't move the page; a swipe moves the dot
   addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
   addEventListener("touchmove", (e) => {
-    if (!locked) return;
+    if (!locked || inChat(e)) return;
     e.preventDefault();
     if (ty === null) return;
     const dy = ty - e.touches[0].clientY;
@@ -201,7 +204,7 @@
 
   // wheel and trackpad: one stage per gesture (a gesture ends after a short pause)
   addEventListener("wheel", (e) => {
-    if (!locked) return;
+    if (!locked || inChat(e)) return;
     e.preventDefault();
     clearTimeout(wIdle);
     wIdle = setTimeout(() => { wAcc = 0; wDone = false; letGo(); }, 220);
@@ -212,7 +215,7 @@
 
   // keyboard: arrows, page keys and space also step while held
   addEventListener("keydown", (e) => {
-    if (!locked) return;
+    if (!locked || inChat(e)) return;
     const k = e.key;
     if (["ArrowDown", "PageDown", " "].includes(k)) { e.preventDefault(); advance(1); }
     else if (["ArrowUp", "PageUp"].includes(k)) { e.preventDefault(); advance(-1); }
