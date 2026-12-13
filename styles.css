@@ -130,20 +130,17 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* Process */
 /* Process: centred heading over a gradient timeline, thread ribbons (waves.js) above and below */
 /* left-aligned like the other sections, over the flowing-ribbons photo */
-/* the wave photo is split into its top and bottom bands, each pinned to an edge at its natural
-   shape (never zoomed past the screen width), with the photo's own near-white filling the middle */
-#process { position: relative; background-color: #fcfcfd;
-  background-image: url("process-top.png?v=3"), url("process-bottom.png?v=3");
-  background-position: center top, center bottom; background-size: 100% auto, 100% auto; background-repeat: no-repeat; }
-@supports (background-image: image-set(url("a.webp") type("image/webp"))) {
-  #process { background-image: image-set(url("process-top.webp?v=3") type("image/webp"), url("process-top.png?v=3") type("image/png")),
-                               image-set(url("process-bottom.webp?v=3") type("image/webp"), url("process-bottom.png?v=3") type("image/png")); }
-}
-
-.steps { --c1: #f7931e; --c2: #f2777a; --c3: #ec4fcf; --c4: #b55cf0;
+/* fine thread waves drawn by threads.js behind the timeline, as in the mockup */
+#process { position: relative; overflow: hidden; isolation: isolate; background: #fff; }
+.threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
+#process h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 28px; background: #f0782a; }
+.proc-cta { display: flex; justify-content: center; margin-top: 64px; }
+.pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
+.pill-peri:hover { background: #5a6fe8; }
+.steps { --c1: #f0782a; --c2: #b9bdc5; --c3: #b9bdc5; --c4: #687ef6;
   position: relative; list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
 .steps::before { content: ""; position: absolute; top: 9px; left: 5px; right: calc(25% - 26px); height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--c1), var(--c2) 33%, var(--c3) 66%, var(--c4)); }
+  background: #e2e5ea; }
 .steps li { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; padding-top: 38px; color: var(--ink-2); font-size: 0.98rem; }
 .steps li::before { content: ""; position: absolute; top: 0; left: 0; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%;
   background: var(--dot); box-shadow: 0 0 0 7px color-mix(in srgb, var(--dot) 16%, transparent); }
@@ -151,6 +148,9 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps li:nth-child(2) { --dot: var(--c2); }
 .steps li:nth-child(3) { --dot: var(--c3); }
 .steps li:nth-child(4) { --dot: var(--c4); }
+.steps li::before { z-index: 1; }
+/* the middle steps are hollow grey rings, as in the mockup */
+.steps li:nth-child(2)::before, .steps li:nth-child(3)::before { width: 8px; height: 8px; margin: 5px 0 0 1px; box-shadow: 0 0 0 5px #fff, 0 0 0 6.5px #d3d7dd; }
 .steps span { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
 .steps b { color: var(--ink); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
 
@@ -203,7 +203,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   /* the line is drawn per step, from each dot down to the next, so it stops exactly at the last dot */
   .steps::before { display: none; }
   .steps li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 9px; bottom: -39px; width: 2px;
-    background: linear-gradient(180deg, var(--dot), var(--next)); }
+    background: #e2e5ea; }
   .steps li:nth-child(1) { --next: var(--c2); }
   .steps li:nth-child(2) { --next: var(--c3); }
   .steps li:nth-child(3) { --next: var(--c4); }
