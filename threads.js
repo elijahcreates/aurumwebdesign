@@ -25,6 +25,8 @@
   function jump(to) {
     const from = cur;
     cur = to;
+    // the stretch of line behind the dot takes its colour; going back clears it again
+    items.forEach((li, i) => li.classList.toggle("done", i < to));
     if (reduce || !hop.animate) { items[from].classList.remove("on"); items[to].classList.add("on"); return; }
     const [x0, y0] = centre(items[from]), [x1, y1] = centre(items[to]);
     const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1;

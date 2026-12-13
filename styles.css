@@ -150,8 +150,10 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
 .pill-peri:hover { background: #5a6fe8; }
 .steps { position: relative; list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-.steps::before { content: ""; position: absolute; top: 9px; left: 5px; right: calc(25% - 26px); height: 2px; border-radius: 2px;
-  background: #e2e5ea; }
+/* the line is drawn per step, dot to next dot; once the dot has hopped past, that stretch fills with the dot's colour */
+.steps li:not(:last-of-type)::after { content: ""; position: absolute; top: 9px; left: 5px; width: calc(100% + 28px); height: 2px; border-radius: 2px;
+  background: linear-gradient(var(--on), var(--on)) left / 0% 100% no-repeat, #e2e5ea; transition: background-size 0.55s cubic-bezier(.45,0,.4,1); }
+.steps li.done::after { background-size: 100% 100%; }
 .steps li { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; padding-top: 38px; color: var(--ink-2); font-size: 0.98rem; }
 /* every step starts as a hollow grey ring; the active one fills with its colour */
 .steps li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; width: 8px; height: 8px; margin: 5px 0 0 1px; border-radius: 50%;
@@ -229,12 +231,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   /* phones: the timeline runs down the left */
   .steps { grid-template-columns: 1fr; gap: 30px; margin-top: 40px; }
   /* the line is drawn per step, from each dot down to the next, so it stops exactly at the last dot */
-  .steps::before { display: none; }
-  .steps li:not(:last-of-type)::after { content: ""; position: absolute; left: 4px; top: 9px; bottom: -39px; width: 2px;
-    background: #e2e5ea; }
-  .steps li:nth-child(1) { --next: var(--c2); }
-  .steps li:nth-child(2) { --next: var(--c3); }
-  .steps li:nth-child(3) { --next: var(--c4); }
+  .steps li:not(:last-of-type)::after { left: 4px; top: 9px; bottom: -39px; width: 2px; height: auto; background-position: top; background-size: 100% 0%; }
+  .steps li.done:not(:last-of-type)::after { background-size: 100% 100%; }
   .steps li { justify-items: start; padding: 0 0 0 40px; }
   .steps li::before { left: 0; }
   .cta { padding: 100px 0; }
