@@ -28,27 +28,52 @@
   };
   const colours = () => [...items].map((li) => getComputedStyle(li).getPropertyValue("--on").trim());
 
-  let shown = -1;
+  let reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  // the ball rests on a stage; when the stage changes it jumps there in an arc (over the line when
+  // it runs across, out to the right when it runs down), and the line fills in behind it
+  let shown = -1, flying = false;
+  const place = (i) => { pulse.style.transform = `translate(${c[i][0] - 7}px, ${c[i][1] - 7}px)`; };
+  const fillTo = (i) => {
+    if (across) { fill.style.width = c[i][0] - c[0][0] + "px"; fill.style.height = ""; }
+    else { fill.style.height = c[i][1] - c[0][1] + "px"; fill.style.width = ""; }
+  };
+  const light = (at) => items.forEach((li, i) => { li.classList.toggle("on", i <= at); li.classList.toggle("now", i === at); });
+
   function render(now) {
+    if (flying) return;
     const r = sec.getBoundingClientRect(), vh = window.innerHeight;
     const run = r.height - vh;
     const p = run > 40 ? -r.top / run : (vh * 0.6 - r.top) / r.height;
-    // stage index as a float: 0 at Discover's stop .. 3 at Launch's stop (stops sit mid-way through each quarter)
-    const s = Math.max(0, Math.min(3, (p - 1 / 8) * 4));
-    const k = Math.floor(s), f = s - k, k2 = Math.min(3, k + 1);
-    const x = c[k][0] + (c[k2][0] - c[k][0]) * f, y = c[k][1] + (c[k2][1] - c[k][1]) * f;
-    if (now) list.classList.add("still");
-    pulse.style.transform = `translate(${x - 7}px, ${y - 7}px)`;
-    if (across) { fill.style.width = x - c[0][0] + "px"; fill.style.height = ""; }
-    else { fill.style.height = y - c[0][1] + "px"; fill.style.width = ""; }
-    const at = Math.min(3, Math.floor(s + 0.04));
-    pulse.style.setProperty("--glow", colours()[at]);
-    if (at !== shown) {
-      items.forEach((li, i) => li.classList.toggle("on", i <= at));
-      items.forEach((li, i) => li.classList.toggle("now", i === at));
-      shown = at;
+    const at = Math.max(0, Math.min(3, Math.floor(Math.max(0, Math.min(0.999, p)) * 4)));
+    const col = colours();
+    if (now === true || shown < 0) {
+      list.classList.add("still");
+      place(at); fillTo(at); light(at); pulse.style.setProperty("--glow", col[at]); shown = at;
+      requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove("still")));
+      return;
     }
-    if (now) requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove("still")));
+    if (at === shown) return;
+    const from = shown;
+    shown = at;
+    if (at < from) light(at);           // going back: unlight straight away
+    fillTo(at);
+    if (reduce || !pulse.animate) { place(at); light(at); pulse.style.setProperty("--glow", col[at]); return; }
+    const [x0, y0] = c[from], [x1, y1] = c[at];
+    const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1;
+    const lift = Math.min(across ? 70 : 60, d * 0.45);
+    const frames = [];
+    for (let k = 0; k <= 16; k++) {
+      const t = k / 16, bump = 4 * t * (1 - t) * lift;
+      const x = x0 + dx * t + (across ? 0 : bump), y = y0 + dy * t - (across ? bump : 0);
+      frames.push({ transform: `translate(${x - 7}px, ${y - 7}px) scale(${1 + 0.3 * Math.sin(Math.PI * t)})`, offset: t });
+    }
+    place(at);
+    flying = true;
+    setTimeout(() => pulse.style.setProperty("--glow", col[at]), 220);
+    const anim = pulse.animate(frames, { duration: 560 + Math.min(300, d * 0.6), easing: "cubic-bezier(.45,0,.4,1)" });
+    anim.onfinish = anim.oncancel = () => { light(at); flying = false; render(); };
   }
 
   // one swipe moves at most one step: a big fling that would carry past the section is held at the
