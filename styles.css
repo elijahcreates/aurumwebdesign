@@ -100,6 +100,7 @@ img, svg { display: block; }
 .block-tint { background: var(--tint); }
 .eyebrow { margin: 0 0 10px; font-size: 0.95rem; font-weight: 600; color: var(--gold); }
 h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+#process h2 { font-size: clamp(2.5rem, 4.5vw, 3.75rem); font-weight: 600; }
 .sub { max-width: 30rem; margin: 0; color: var(--ink-2); font-size: 1.1rem; }
 
 /* Work */
