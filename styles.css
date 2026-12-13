@@ -159,18 +159,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps li.on::before { width: 10px; height: 10px; margin: 4px 0 0; background: var(--on);
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--on) 18%, #fff), 0 0 0 7px transparent; animation: dotPop 0.45s ease; }
 @keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
-/* the travelling pulse and the coloured line it leaves behind (threads.js places them) */
-.steps .fill { position: absolute; z-index: 0; width: 0; height: 2px; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(90deg, #f0782a, #ef6b7b 33%, #a57af2 66%, #687ef6) no-repeat;
-  transition: width 0.55s cubic-bezier(.3,0,.2,1), height 0.55s cubic-bezier(.3,0,.2,1); }
-.steps .fill.down { width: 2px; height: 0; background-image: linear-gradient(180deg, #f0782a, #ef6b7b 33%, #a57af2 66%, #687ef6); }
-/* the ball: a solid dot in the stage's colour with a soft halo, like the stage dots */
-.steps .pulse { position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; pointer-events: none;
-  --glow: #f0782a; background: var(--glow); box-shadow: 0 0 0 7px color-mix(in srgb, var(--glow) 18%, #fff);
-  transition: background-color 0.3s, box-shadow 0.3s; }
-.steps.still .fill, .steps.still .pulse { transition: none; }
-/* without the script, only the active dot shows; with it, lit stages stay lit behind the pulse */
-.steps.live li.on:not(.now)::before { animation: none; }
+.steps .hop { display: none; position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
+  pointer-events: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55); }
 /* the rocket beside Launch: grey and grounded until the pulse arrives, then it lifts off and hovers */
 .rocket { display: inline-block; width: 32px; height: 32px; margin-left: 8px; vertical-align: -7px; color: #c3c8d0; overflow: visible; transition: color 0.4s; }
 .rocket .flame { fill: url(#exhaust); opacity: 0; transform-origin: 12px 18px; transform-box: view-box; }
@@ -180,9 +170,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 @keyframes rocketBob { 0%, 100% { translate: 0 -18px; } 50% { translate: 0 -23px; } }
 @keyframes flame { from { scale: 1 0.8; } to { scale: 1 1.25; } }
 @media (prefers-reduced-motion: reduce) {
-  .steps .pulse, .steps li.on .rocket, .steps li.on .rocket .flame { animation: none; }
+  .steps li.on .rocket, .steps li.on .rocket .flame { animation: none; }
   .steps li.on .rocket { translate: 0 -10px; }
-  .steps .fill, .steps .pulse { transition: none; }
 }
 .steps li:nth-child(1) { --on: #f0782a; }   /* orange */
 .steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
