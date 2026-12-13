@@ -152,8 +152,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps { position: relative; list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
 /* the line is drawn per step, dot to next dot; once the dot has hopped past, that stretch fills with the dot's colour */
 .steps li:not(:last-of-type)::after { content: ""; position: absolute; top: 9px; left: 5px; width: calc(100% + 28px); height: 2px; border-radius: 2px;
-  background: linear-gradient(var(--on), var(--on)) left / 0% 100% no-repeat, #e2e5ea; transition: background-size 0.55s cubic-bezier(.45,0,.4,1); }
-.steps li.done::after { background-size: 100% 100%; }
+  background: linear-gradient(var(--on), var(--on)) left / 0% 100% no-repeat, #e2e5ea; transition: background-size var(--fill-dur, 0.7s) cubic-bezier(.45,0,.4,1); }
+.steps li.done::after { background-size: 100% 100%, auto; }
 .steps li { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; padding-top: 38px; color: var(--ink-2); font-size: 0.98rem; }
 /* every step starts as a hollow grey ring; the active one fills with its colour */
 .steps li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; width: 8px; height: 8px; margin: 5px 0 0 1px; border-radius: 50%;

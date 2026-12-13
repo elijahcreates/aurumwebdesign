@@ -25,11 +25,14 @@
   function jump(to) {
     const from = cur;
     cur = to;
-    // the stretch of line behind the dot takes its colour; going back clears it again
-    items.forEach((li, i) => li.classList.toggle("done", i < to));
-    if (reduce || !hop.animate) { items[from].classList.remove("on"); items[to].classList.add("on"); return; }
     const [x0, y0] = centre(items[from]), [x1, y1] = centre(items[to]);
     const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy) || 1;
+    const dur = 520 + Math.min(300, d * 0.6);
+    // the stretch of line under the dot fills with its colour in step with the hop, reaching the next
+    // dot just as it lands; going back, it empties behind the dot the same way
+    list.style.setProperty("--fill-dur", (reduce ? 0 : dur) + "ms");
+    items.forEach((li, i) => li.classList.toggle("done", i < to));
+    if (reduce || !hop.animate) { items[from].classList.remove("on"); items[to].classList.add("on"); return; }
     // arc: over the line when it runs across, out to the right when it runs down the page
     const across = Math.abs(dx) > Math.abs(dy);
     const lift = Math.min(across ? 70 : 60, d * 0.45);
@@ -46,7 +49,7 @@
     land();
     hop.style.display = "block";
     flying = true;
-    const a = hop.animate(frames, { duration: 520 + Math.min(300, d * 0.6), easing: "cubic-bezier(.45,0,.4,1)" });
+    const a = hop.animate(frames, { duration: dur, easing: "cubic-bezier(.45,0,.4,1)" });
     a.onfinish = a.oncancel = () => {
       hop.style.display = "none";
       items[cur].classList.add("on");
