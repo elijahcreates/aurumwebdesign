@@ -132,11 +132,11 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* the wave photo is split into its top and bottom bands, each pinned to an edge at its natural
    shape (never zoomed past the screen width), with the photo's own near-white filling the middle */
 #process { position: relative; background-color: #fcfcfd;
-  background-image: url("process-top.png?v=2"), url("process-bottom.png?v=2");
+  background-image: url("process-top.png?v=3"), url("process-bottom.png?v=3");
   background-position: center top, center bottom; background-size: 100% auto, 100% auto; background-repeat: no-repeat; }
 @supports (background-image: image-set(url("a.webp") type("image/webp"))) {
-  #process { background-image: image-set(url("process-top.webp?v=2") type("image/webp"), url("process-top.png?v=2") type("image/png")),
-                               image-set(url("process-bottom.webp?v=2") type("image/webp"), url("process-bottom.png?v=2") type("image/png")); }
+  #process { background-image: image-set(url("process-top.webp?v=3") type("image/webp"), url("process-top.png?v=3") type("image/png")),
+                               image-set(url("process-bottom.webp?v=3") type("image/webp"), url("process-bottom.png?v=3") type("image/png")); }
 }
 
 .steps { --c1: #f7931e; --c2: #f2777a; --c3: #ec4fcf; --c4: #b55cf0;
