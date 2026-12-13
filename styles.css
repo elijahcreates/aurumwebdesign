@@ -201,9 +201,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .steps li:nth-child(3) { --next: var(--c4); }
   .steps li { justify-items: start; padding: 0 0 0 40px; }
   .steps li::before { left: 0; margin-left: 0; }
-  /* phones: the big outlined word sits below the buttons instead of behind the text */
-  .cta { padding: 90px 0 calc(29vw + 50px); }
-  .cta-word { align-items: flex-end; padding-bottom: 28px; }
+  .cta { padding: 100px 0; }
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 18px; }
