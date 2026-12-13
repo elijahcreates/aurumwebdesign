@@ -127,8 +127,21 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .price-card li::before { content: ""; width: 16px; height: 16px; flex: none; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, var(--gold-2) 32%); }
 
 /* Process */
-.steps { list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-.steps li { display: grid; gap: 4px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.98rem; }
+/* Process: centred heading over a gradient timeline, thread ribbons (waves.js) above and below */
+#process { position: relative; overflow: hidden; isolation: isolate; padding: 190px 0 200px; text-align: center; }
+.waves { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; pointer-events: none; }
+#process h2 { font-size: clamp(2.8rem, 6vw, 5.2rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+.steps { --c1: #f7931e; --c2: #f2777a; --c3: #ec4fcf; --c4: #b55cf0;
+  position: relative; list-style: none; margin: 84px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.steps::before { content: ""; position: absolute; top: 9px; left: 12.5%; right: 12.5%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--c1), var(--c2) 33%, var(--c3) 66%, var(--c4)); }
+.steps li { position: relative; display: grid; gap: 6px; justify-items: center; padding-top: 46px; color: var(--ink-2); font-size: 0.98rem; }
+.steps li::before { content: ""; position: absolute; top: 0; left: 50%; width: 10px; height: 10px; margin-left: -5px; margin-top: 4px; border-radius: 50%;
+  background: var(--dot); box-shadow: 0 0 0 7px color-mix(in srgb, var(--dot) 16%, transparent); }
+.steps li:nth-child(1) { --dot: var(--c1); }
+.steps li:nth-child(2) { --dot: var(--c2); }
+.steps li:nth-child(3) { --dot: var(--c3); }
+.steps li:nth-child(4) { --dot: var(--c4); }
 .steps span { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
 .steps b { color: var(--ink); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
 
@@ -176,7 +189,13 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .hero + .block { padding-top: 82px; }
   .work-grid, .price, .faq { grid-template-columns: 1fr; gap: 24px; }
   .work-wide img { aspect-ratio: 16 / 10; }
-  .steps { grid-template-columns: 1fr 1fr; }
+  #process { padding: 150px 0 170px; }
+  /* phones: the timeline runs down the left */
+  .steps { grid-template-columns: 1fr; gap: 30px; margin-top: 56px; text-align: left; max-width: 340px; margin-left: auto; margin-right: auto; }
+  .steps::before { top: 9px; bottom: 30px; left: 4px; right: auto; width: 2px; height: auto;
+    background: linear-gradient(180deg, var(--c1), var(--c2) 33%, var(--c3) 66%, var(--c4)); }
+  .steps li { justify-items: start; padding: 0 0 0 40px; }
+  .steps li::before { left: 0; margin-left: 0; }
   .cta { padding: 100px 0; }
 }
 @media (max-width: 480px) {
