@@ -1,0 +1,10 @@
+{
+  "name": "aurum-web-design",
+  "private": true,
+  "type": "module",
+  "description": "Static site served by GitHub Pages; api/chat.js is the chat assistant, deployed on Vercel.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}
