@@ -1,11 +1,9 @@
-// Chat assistant in the bottom-right corner. When AI_URL points at the deployed api/chat.js
-// (a Vercel function holding the AI key), questions are answered by Claude; if that's not set or
-// can't be reached, it answers common questions from the site's own facts (price, timeline,
-// ownership, hosting, stores...) and hands anything else to a person on WhatsApp or email.
+// Chat assistant in the bottom-right corner. It answers common questions from the site's own facts
+// (price, timeline, ownership, hosting, stores...) and hands anything else to a person on WhatsApp.
+// There is no server behind it, so nothing typed here leaves the visitor's browser except through
+// the WhatsApp / email links they choose to tap.
 (() => {
   "use strict";
-  // the deployed assistant, e.g. "https://<project>.vercel.app/api/chat"; empty = built-in answers only
-  const AI_URL = "";
   const WA = "https://wa.me/19147481692?text=";
   const QUOTE = WA + encodeURIComponent("Hi Aurum Web Design, I'd like a quote for a website.");
   const EMAIL = "mailto:aurumwebsitedesigns@gmail.com";
@@ -57,7 +55,7 @@
     <div class="chat-panel" id="chat-panel" role="dialog" aria-label="Aurum assistant" hidden>
       <div class="chat-head">
         <span class="chat-avatar" aria-hidden="true">A</span>
-        <div><b>Aurum assistant</b><small><i></i>${AI_URL ? "AI assistant, replies in seconds" : "Here to help, replies instantly"}</small></div>
+        <div><b>Aurum assistant</b><small><i></i>Here to help, replies instantly</small></div>
         <button class="chat-x" type="button" aria-label="Close chat">${icon.close}</button>
       </div>
       <div class="chat-log" aria-live="polite"></div>
@@ -99,56 +97,20 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function typing() {
+  function reply(q) {
+    const t = topics.find((x) => x.re.test(q)) || fallback;
     const dots = document.createElement("div");
     dots.className = "msg bot typing";
     dots.innerHTML = "<p><span></span><span></span><span></span></p>";
     log.appendChild(dots);
     log.scrollTop = log.scrollHeight;
-    return dots;
-  }
-
-  // the built-in answers (also the backup when the AI can't be reached)
-  function localReply(q, dots) {
-    const t = topics.find((x) => x.re.test(q)) || fallback;
-    setTimeout(() => { dots.remove(); bubble("bot", t.a, t.btns); history.push({ role: "assistant", content: t.a }); },
-      550 + Math.min(700, t.a.length * 6));
-  }
-
-  const history = [];   // the conversation so far, sent to the AI so it can follow along
-  let aiOn = !!AI_URL, busy = false;
-
-  async function reply(q) {
-    const dots = typing();
-    if (!aiOn) return localReply(q, dots);
-    busy = true;
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
-    try {
-      const r = await fetch(AI_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history.slice(-12) }),
-        signal: ctl.signal,
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || !data.reply) throw new Error(data.error || "status " + r.status);
-      dots.remove();
-      bubble("bot", data.reply, data.action === "quote" ? [quoteBtn] : data.action === "contact" ? talkBtns : null);
-      history.push({ role: "assistant", content: data.reply });
-    } catch (e) {
-      if (!(e && e.name === "AbortError")) aiOn = false;   // unreachable: use the built-in answers from now on
-      localReply(q, dots);
-    } finally {
-      clearTimeout(timer);
-      busy = false;
-    }
+    setTimeout(() => { dots.remove(); bubble("bot", t.a, t.btns); }, 550 + Math.min(700, t.a.length * 6));
   }
 
   function ask(q) {
     q = q.trim();
-    if (!q || busy) return;
+    if (!q) return;
     bubble("me", q);
-    history.push({ role: "user", content: q.slice(0, 600) });
     reply(q);
   }
 
