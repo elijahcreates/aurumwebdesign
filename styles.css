@@ -8,7 +8,9 @@
   --gold: #9b6829;
   --gold-2: #9b6829;
   --navy: #0a2540;
-  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Stripe.com sets its words in Söhne (a paid font only Stripe is licensed for) and falls back to Apple's SF Pro;
+     SF Pro is used here on iPhone, iPad and Mac, with Instrument Sans as the stand-in elsewhere */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Instrument Sans", "Segoe UI", Roboto, sans-serif;
   --max: 1080px;
 }
 * { box-sizing: border-box; }
