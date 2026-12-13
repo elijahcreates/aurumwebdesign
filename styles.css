@@ -159,8 +159,32 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps li.on::before { width: 10px; height: 10px; margin: 4px 0 0; background: var(--on);
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--on) 18%, #fff), 0 0 0 7px transparent; animation: dotPop 0.45s ease; }
 @keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
-.steps .hop { display: none; position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
-  pointer-events: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55); }
+/* the travelling pulse and the coloured line it leaves behind (threads.js places them) */
+.steps .fill { position: absolute; z-index: 0; width: 0; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, #f0782a, #ef6b7b 33%, #a57af2 66%, #687ef6) no-repeat;
+  transition: width 0.55s cubic-bezier(.3,0,.2,1), height 0.55s cubic-bezier(.3,0,.2,1); }
+.steps .fill.down { width: 2px; height: 0; background-image: linear-gradient(180deg, #f0782a, #ef6b7b 33%, #a57af2 66%, #687ef6); }
+.steps .pulse { position: absolute; z-index: 2; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; pointer-events: none;
+  --glow: #f0782a; background: radial-gradient(circle, #fff 0 22%, var(--glow) 42%, transparent 72%);
+  box-shadow: 0 0 12px 3px color-mix(in srgb, var(--glow) 55%, transparent);
+  transition: transform 0.55s cubic-bezier(.3,0,.2,1), box-shadow 0.4s; animation: pulseGlow 1.6s ease-in-out infinite; }
+@keyframes pulseGlow { 50% { box-shadow: 0 0 20px 7px color-mix(in srgb, var(--glow) 35%, transparent); } }
+.steps.still .fill, .steps.still .pulse { transition: none; }
+/* without the script, only the active dot shows; with it, lit stages stay lit behind the pulse */
+.steps.live li.on:not(.now)::before { animation: none; }
+/* the rocket beside Launch: grey and grounded until the pulse arrives, then it lifts off and hovers */
+.rocket { display: inline-block; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; color: #c3c8d0; overflow: visible; transition: color 0.4s; }
+.rocket .flame { fill: #f7931e; opacity: 0; transform-origin: 12px 18px; transform-box: view-box; }
+.steps li.on .rocket { color: var(--on); animation: rocketLift 1.5s cubic-bezier(.3,0,.2,1) forwards, rocketBob 2.6s ease-in-out 1.5s infinite; }
+.steps li.on .rocket .flame { opacity: 1; animation: flame 0.18s ease-in-out infinite alternate; }
+@keyframes rocketLift { 0% { translate: 0 0; } 18% { translate: 0 2px; } 100% { translate: 0 -14px; } }
+@keyframes rocketBob { 0%, 100% { translate: 0 -14px; } 50% { translate: 0 -18px; } }
+@keyframes flame { from { scale: 1 0.8; } to { scale: 1 1.25; } }
+@media (prefers-reduced-motion: reduce) {
+  .steps .pulse, .steps li.on .rocket, .steps li.on .rocket .flame { animation: none; }
+  .steps li.on .rocket { translate: 0 -10px; }
+  .steps .fill, .steps .pulse { transition: none; }
+}
 .steps li:nth-child(1) { --on: #f0782a; }   /* orange */
 .steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
 .steps li:nth-child(3) { --on: #a57af2; }   /* its violet */
