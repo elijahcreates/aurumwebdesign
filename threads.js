@@ -85,15 +85,18 @@
     const btn = sec.querySelector(".proc-cta a");
     const by = btn ? rel(btn.getBoundingClientRect())[1] : sy + H * 0.2;
     const wide = W > 860;
-    const pts = wide ? [
-      [sx, sy],
-      [sx + 10, sy - H * 0.18],
-      [(sx + dx) / 2, Math.max(60, sy - H * 0.32)],
-      [dx - 40, dy - H * 0.12],
-      [dx - 70, (dy + by) / 2],
-      [dx + 30, by + 60],
-      [(dx + sx) / 2 + 80, by + 40],
-      [W + 420, sy + H * 0.08],
+    const ld = items[items.length - 1].getBoundingClientRect(), [lx, ly] = [ld.left - P.left + 5, ld.top - P.top + 9];
+    const pts = wide ? [                   // up off the Launch dot, a wide loop back over the headline,
+      [sx, sy],                            // down past Design, round under the button, out to the right
+      [lx + 12, ly - H * 0.1],
+      [lx - W * 0.02, ly - H * 0.24],
+      [(lx + dx) / 2, Math.max(40, ly - H * 0.37)],
+      [dx - W * 0.07, ly - H * 0.16],
+      [dx - W * 0.09, (ly + by) / 2],
+      [dx + W * 0.04, by + H * 0.1],
+      [(dx + lx) / 2 + W * 0.05, by + H * 0.08],
+      [lx + W * 0.05, by - H * 0.02],
+      [W + 420, ly - H * 0.06],
     ] : [                                  // the timeline runs down the page: same loop, turned to fit
       [sx, sy],
       [sx + 10, sy - H * 0.14],
@@ -122,7 +125,7 @@
       const ang = Math.atan2(q[1] - o[1], q[0] - o[0]) * 180 / Math.PI + 90;
       return { transform: `translate(${p[0] - sx}px, ${p[1] - sy}px) rotate(${i ? ang : 0}deg)`, offset: len[i] / L };
     });
-    const timing = { duration: 3000, easing: "cubic-bezier(.4,0,.75,.6)", fill: "forwards" };
+    const timing = { duration: wide ? 3800 : 3000, easing: "cubic-bezier(.4,0,.75,.6)", fill: "forwards" };
     // the exhaust: three strokes along the same path, only their last stretch showing, so the tail
     // runs electric blue at the rocket into cyan and then ice blue before it fades out
     trail = document.createElementNS(NS, "svg");
