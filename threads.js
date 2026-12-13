@@ -1,5 +1,6 @@
-// Process section: as you scroll through the tall, pinned section, the active dot hops in an arc
-// from Discover to Design to Develop to Launch (each step's colour is set in styles.css).
+// Process section: when the section fills the screen it holds still, and each swipe (or scroll of the
+// wheel) makes the active dot hop in an arc to the next stage instead of moving the page; past Launch,
+// or back above Discover, the page scrolls again (each stage's colour is set in styles.css).
 (() => {
   "use strict";
   const sec = document.getElementById("process");
@@ -47,49 +48,84 @@
       hop.style.display = "none";
       items[cur].classList.add("on");
       flying = false;
-      step();   // catch up if the reader kept scrolling during the hop
     };
   }
 
-  function step() {
-    if (flying) return;
-    const r = sec.getBoundingClientRect(), vh = window.innerHeight;
-    const run = r.height - vh;
-    const p = run > 40 ? -r.top / run : (vh * 0.6 - r.top) / r.height;
-    const i = Math.max(0, Math.min(items.length - 1, Math.floor(Math.max(0, Math.min(0.999, p)) * items.length)));
-    if (i !== cur) jump(i);
+  // -- holding the section still -------------------------------------------------------------
+  const usable = () => innerHeight >= 560;
+  let ty = null, wAcc = 0, wIdle = 0, wDone = false;
+  let locked = false, release = false, lastTop = sec.getBoundingClientRect().top, bypass = 0, lastMove = 0;
+  const secTop = () => sec.getBoundingClientRect().top + scrollY;
+  const settle = () => window.scrollTo({ top: secTop(), behavior: "instant" });
+
+  // one gesture moves one stage; past the last stage in that direction the page is released
+  function advance(dir) {
+    const now = Date.now();
+    if (flying || now - lastMove < 450) return;
+    const to = cur + dir;
+    if (to < 0 || to > items.length - 1) { release = true; return; }
+    lastMove = now;
+    jump(to);
+    // at the last stage in this direction, let go once this swipe is over (not during it)
+    if ((dir > 0 && to === items.length - 1) || (dir < 0 && to === 0)) release = true;
   }
 
-  // one swipe moves at most one step: a big fling that would carry past the section is held at the
-  // next step's stop (the middle of its stretch of scroll), and the next swipe carries on from there
-  const stops = () => {
-    const top = sec.getBoundingClientRect().top + scrollY, run = sec.offsetHeight - innerHeight;
-    return run > 40 ? [0, 1, 2, 3].map((k) => top + run * (k / 4 + 1 / 8)) : [];
-  };
-  let gStart = null, gStage = 0, idle = 0, bypass = 0, lastY = scrollY;
-  const hold = () => {
-    const y = scrollY, s = stops();
-    clearTimeout(idle);
-    idle = setTimeout(() => { gStart = null; }, 200);
-    if (!s.length || Date.now() < bypass) { lastY = y; return; }
-    if (gStart === null) {
-      gStart = lastY;
-      // stops already passed in the direction of travel
-      gStage = y >= gStart ? s.filter((v) => v <= gStart + 2).length : s.filter((v) => v < gStart - 2).length;
+  addEventListener("scroll", () => {
+    const top = sec.getBoundingClientRect().top;
+    if (locked) { if (Math.abs(top) > 1) settle(); lastTop = 0; return; }
+    if (usable() && Date.now() > bypass) {
+      // arriving from above with stages still to go, or from below with stages to go back through
+      const down = lastTop > 0 && top <= 0 && cur < items.length - 1;
+      const up = lastTop < 0 && top >= 0 && cur > 0;
+      const upFromRest = lastTop === 0 && top > 1 && cur > 0;      // swiping back up from Launch
+      if (down || up || upFromRest) {
+        locked = true; release = false;
+        // the swipe that brought you here only brings you here (unless it was a swipe back up from rest)
+        wDone = !upFromRest; ty = null; lastMove = upFromRest ? 0 : Date.now();
+        settle();
+        if (upFromRest) advance(-1);
+        lastTop = 0;
+        return;
+      }
     }
-    lastY = y;
-    let to = null;
-    if (y > gStart && gStage < 4 && y > s[gStage] + 2) to = s[gStage];               // going down
-    else if (y < gStart && gStage > 0 && y < s[gStage - 1] - 2) to = s[gStage - 1];  // going up
-    if (to !== null) { window.scrollTo({ top: to, behavior: "instant" }); lastY = to; }
-  };
+    lastTop = Math.abs(top) <= 1 ? 0 : top;
+  }, { passive: true });
+
+  // touch: while held, the finger doesn't move the page; a swipe moves the dot
+  addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (!locked) return;
+    e.preventDefault();
+    if (ty === null) return;
+    const dy = ty - e.touches[0].clientY;
+    if (Math.abs(dy) > 36) { advance(dy > 0 ? 1 : -1); ty = null; }
+  }, { passive: false });
+  const letGo = () => { if (release) { locked = false; release = false; } };
+  addEventListener("touchend", () => { ty = null; letGo(); }, { passive: true });
+
+  // wheel and trackpad: one stage per gesture (a gesture ends after a short pause)
+  addEventListener("wheel", (e) => {
+    if (!locked) return;
+    e.preventDefault();
+    clearTimeout(wIdle);
+    wIdle = setTimeout(() => { wAcc = 0; wDone = false; letGo(); }, 220);
+    if (wDone) return;
+    wAcc += e.deltaY;
+    if (Math.abs(wAcc) > 40) { wDone = true; advance(wAcc > 0 ? 1 : -1); }
+  }, { passive: false });
+
+  // keyboard: arrows, page keys and space also step while held
+  addEventListener("keydown", (e) => {
+    if (!locked) return;
+    const k = e.key;
+    if (["ArrowDown", "PageDown", " "].includes(k)) { e.preventDefault(); advance(1); }
+    else if (["ArrowUp", "PageUp"].includes(k)) { e.preventDefault(); advance(-1); }
+  });
+  addEventListener("keyup", () => letGo());
+
   // menu links and buttons that jump to a section pass straight through
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (a) bypass = Date.now() + 2500;
+    if (a) { bypass = Date.now() + 2500; locked = false; release = false; }
   });
-
-  addEventListener("scroll", () => { hold(); step(); }, { passive: true });
-  addEventListener("resize", step);
-  step();
 })();
