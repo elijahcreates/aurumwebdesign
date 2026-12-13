@@ -44,7 +44,7 @@
   const chips = ["How much is a website?", "How long does it take?", "Can you build an online store?", "Do I own my site?", "Talk to a person"];
 
   const icon = {
-    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.2" fill="#533afd"/><circle cx="12" cy="9.5" r="1.2" fill="#533afd"/><circle cx="15.5" cy="9.5" r="1.2" fill="#533afd"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10.2l-4.5 3.8c-.7.6-1.7.1-1.7-.8V5.5A2.5 2.5 0 0 1 6.5 3z" fill="currentColor"/><circle cx="8.5" cy="9.5" r="1.2" fill="#533afd"/><circle cx="12" cy="9.5" r="1.2" fill="#533afd"/><circle cx="15.5" cy="9.5" r="1.2" fill="#533afd"/></svg>',
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
