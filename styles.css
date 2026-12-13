@@ -165,7 +165,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps li:nth-child(1) { --on: #f0782a; }   /* orange */
 .steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
 .steps li:nth-child(3) { --on: #a57af2; }   /* its violet */
-.steps li:nth-child(4) { --on: #7cc3f6; }   /* the icy blue of the FAQs */
+.steps li:nth-child(4) { --on: #687ef6; }   /* the same FAQ blue as the free-quote button */
 .steps span { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
 .steps b { color: var(--ink); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
 
