@@ -60,7 +60,36 @@
     if (i !== cur) jump(i);
   }
 
-  addEventListener("scroll", step, { passive: true });
+  // one swipe moves at most one step: a big fling that would carry past the section is held at the
+  // next step's stop (the middle of its stretch of scroll), and the next swipe carries on from there
+  const stops = () => {
+    const top = sec.getBoundingClientRect().top + scrollY, run = sec.offsetHeight - innerHeight;
+    return run > 40 ? [0, 1, 2, 3].map((k) => top + run * (k / 4 + 1 / 8)) : [];
+  };
+  let gStart = null, gStage = 0, idle = 0, bypass = 0, lastY = scrollY;
+  const hold = () => {
+    const y = scrollY, s = stops();
+    clearTimeout(idle);
+    idle = setTimeout(() => { gStart = null; }, 200);
+    if (!s.length || Date.now() < bypass) { lastY = y; return; }
+    if (gStart === null) {
+      gStart = lastY;
+      // stops already passed in the direction of travel
+      gStage = y >= gStart ? s.filter((v) => v <= gStart + 2).length : s.filter((v) => v < gStart - 2).length;
+    }
+    lastY = y;
+    let to = null;
+    if (y > gStart && gStage < 4 && y > s[gStage] + 2) to = s[gStage];               // going down
+    else if (y < gStart && gStage > 0 && y < s[gStage - 1] - 2) to = s[gStage - 1];  // going up
+    if (to !== null) { window.scrollTo({ top: to, behavior: "instant" }); lastY = to; }
+  };
+  // menu links and buttons that jump to a section pass straight through
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) bypass = Date.now() + 2500;
+  });
+
+  addEventListener("scroll", () => { hold(); step(); }, { passive: true });
   addEventListener("resize", step);
   step();
 })();
