@@ -43,14 +43,102 @@
                     backgroundColor: t < 0.5 ? c0 : c1, offset: t });
     }
     items[from].classList.remove("on");
+    land();
     hop.style.display = "block";
     flying = true;
     const a = hop.animate(frames, { duration: 520 + Math.min(300, d * 0.6), easing: "cubic-bezier(.45,0,.4,1)" });
     a.onfinish = a.oncancel = () => {
       hop.style.display = "none";
       items[cur].classList.add("on");
+      if (cur === items.length - 1) takeOff();
       flying = false;
     };
+  }
+
+
+  // -- the rocket's flight ----------------------------------------------------------------------
+  // from Launch it climbs, curls back over the timeline towards Design, loops down past the button
+  // and swoops off the right edge, nose along its path, trailing a fading blue-cyan-ice exhaust
+  const pin = sec.querySelector(".proc-pin");
+  const rocket = sec.querySelector(".rocket");
+  const NS = "http://www.w3.org/2000/svg";
+  let trail = null, flight = null, trailAnims = [], flightTimer = 0;
+  function land() {
+    clearTimeout(flightTimer);
+    if (flight) { flight.cancel(); flight = null; }
+    trailAnims.forEach((a) => a.cancel()); trailAnims = [];
+    if (trail) { trail.remove(); trail = null; }
+  }
+  function takeOff() {
+    land();
+    if (reduce || !rocket || !pin || !rocket.animate) return;
+    flightTimer = setTimeout(fly, 700);   // after the rumble on the pad
+  }
+  function fly() {
+    const P = pin.getBoundingClientRect(), W = P.width, H = P.height;
+    const rel = (r) => [r.left + r.width / 2 - P.left, r.top + r.height / 2 - P.top];
+    const [sx, sy] = rel(rocket.getBoundingClientRect());
+    const dot = items[1].getBoundingClientRect(), [dx, dy] = [dot.left - P.left + 5, dot.top - P.top + 9];
+    const btn = sec.querySelector(".proc-cta a");
+    const by = btn ? rel(btn.getBoundingClientRect())[1] : sy + H * 0.2;
+    const wide = W > 860;
+    const pts = wide ? [
+      [sx, sy],
+      [sx + 10, sy - H * 0.18],
+      [(sx + dx) / 2, Math.max(60, sy - H * 0.32)],
+      [dx - 40, dy - H * 0.12],
+      [dx - 70, (dy + by) / 2],
+      [dx + 30, by + 60],
+      [(dx + sx) / 2 + 80, by + 40],
+      [W + 420, sy + H * 0.08],
+    ] : [                                  // the timeline runs down the page: same loop, turned to fit
+      [sx, sy],
+      [sx + 10, sy - H * 0.14],
+      [W * 0.45, sy - H * 0.24],
+      [W * 0.64, sy - H * 0.1],
+      [W * 0.66, sy + H * 0.02],
+      [W * 0.6, by + 70],
+      [W * 0.8, by + 55],
+      [W + 420, by + 20],
+    ];
+    // smooth curve through the points (Catmull-Rom), sampled finely
+    const P2 = [pts[0], ...pts, pts[pts.length - 1]], path = [];
+    for (let i = 1; i < P2.length - 2; i++) {
+      const [a, b, c, d] = [P2[i - 1], P2[i], P2[i + 1], P2[i + 2]];
+      for (let k = 0; k < 24; k++) {
+        const t = k / 24, t2 = t * t, t3 = t2 * t;
+        path.push([0, 1].map((n) => 0.5 * ((2 * b[n]) + (-a[n] + c[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t2 + (-a[n] + 3 * b[n] - 3 * c[n] + d[n]) * t3)));
+      }
+    }
+    path.push(pts[pts.length - 1]);
+    const len = [0];
+    for (let i = 1; i < path.length; i++) len.push(len[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    const L = len[len.length - 1];
+    const frames = path.map((p, i) => {
+      const q = path[Math.min(i + 1, path.length - 1)], o = path[Math.max(i - 1, 0)];
+      const ang = Math.atan2(q[1] - o[1], q[0] - o[0]) * 180 / Math.PI + 90;
+      return { transform: `translate(${p[0] - sx}px, ${p[1] - sy}px) rotate(${i ? ang : 0}deg)`, offset: len[i] / L };
+    });
+    const timing = { duration: 3000, easing: "cubic-bezier(.4,0,.75,.6)", fill: "forwards" };
+    // the exhaust: three strokes along the same path, only their last stretch showing, so the tail
+    // runs electric blue at the rocket into cyan and then ice blue before it fades out
+    trail = document.createElementNS(NS, "svg");
+    trail.setAttribute("class", "trail");
+    trail.setAttribute("aria-hidden", "true");
+    trail.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const d = "M" + path.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+    [["#E4F5FF", 12, 300, 0.8], ["#65D7FF", 7, 190, 0.85], ["#4285FF", 3.5, 90, 1]].forEach(([c, w, tail, op]) => {
+      const s = document.createElementNS(NS, "path");
+      s.setAttribute("d", d);
+      s.setAttribute("stroke", c);
+      s.setAttribute("stroke-width", w);
+      s.setAttribute("stroke-opacity", op);
+      s.setAttribute("stroke-dasharray", `${tail} ${L + tail + 10}`);
+      trail.appendChild(s);
+      trailAnims.push(s.animate([{ strokeDashoffset: tail }, { strokeDashoffset: tail - L }], timing));
+    });
+    pin.insertBefore(trail, pin.firstChild);
+    flight = rocket.animate(frames, timing);
   }
 
   // -- holding the section still -------------------------------------------------------------

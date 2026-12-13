@@ -144,7 +144,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .proc-pin { background-image: image-set(url("process-top.webp?v=4") type("image/webp"), url("process-top.png?v=4") type("image/png")),
                                 image-set(url("process-bottom.webp?v=4") type("image/webp"), url("process-bottom.png?v=4") type("image/png")); }
 }
-.proc-pin > .wrap { width: 100%; }
+.proc-pin > .wrap { position: relative; z-index: 1; width: 100%; }
 @media (max-height: 560px) { .proc-pin { height: auto; padding: 80px 0; } }
 .proc-cta { display: flex; justify-content: center; margin-top: 64px; }
 .pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
@@ -164,27 +164,20 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 @keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
 .steps .hop { display: none; position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
   pointer-events: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55); }
-/* the rocket beside Launch: grey and grounded until the pulse arrives, then it rumbles and takes off out of sight */
+/* the rocket beside Launch: grey and grounded until the pulse arrives, then it rumbles and takes off (its flight is in threads.js) */
 .rocket { display: inline-block; width: 32px; height: 32px; margin-left: 8px; vertical-align: -7px; color: #c3c8d0; overflow: visible; transition: color 0.4s; }
 .rocket .flame { fill: url(#exhaust); opacity: 0; transform-origin: 12px 18px; transform-box: view-box; }
-.steps li.on .rocket { color: var(--on); animation: rocketRumble 0.07s linear 0.15s 8 alternate, rocketLaunch 2.2s cubic-bezier(.5,0,.85,.35) 0.7s forwards; }
+.steps li.on .rocket { color: var(--on); animation: rocketRumble 0.07s linear 0.15s 8 alternate; }
 .steps li.on .rocket .flame { opacity: 1; animation: flame 0.18s ease-in-out infinite alternate, flameGrow 1s ease-in 0.7s forwards; }
-/* the exhaust trail it leaves behind: grows up from the pad with the rocket, then fades away */
-.steps li:last-of-type b { position: relative; }
-.steps li:last-of-type b::after { content: ""; position: absolute; right: 12px; bottom: 2px; width: 8px; height: 110vh; border-radius: 4px; pointer-events: none;
-  background: linear-gradient(to bottom, #4285FF, #65D7FF 18%, rgba(228, 245, 255, 0.75) 55%, rgba(228, 245, 255, 0));
-  filter: blur(1.5px); transform-origin: bottom; transform: scaleY(0); opacity: 0; }
-.steps li.on:last-of-type b::after { opacity: 1; animation: trailUp 2.2s cubic-bezier(.5,0,.85,.35) 0.7s forwards, trailFade 0.9s ease 2.7s forwards; }
-@keyframes trailUp { 0%, 8% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
-@keyframes trailFade { to { opacity: 0; } }
+/* its exhaust trail (drawn by threads.js along the flight path) */
+.trail { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.trail path { fill: none; stroke-linecap: round; stroke-linejoin: round; filter: blur(1.2px); }
 @keyframes rocketRumble { from { rotate: -3deg; } to { rotate: 3deg; } }
-@keyframes rocketLaunch { 0% { translate: 0 0; opacity: 1; } 8% { translate: 0 3px; } 75% { opacity: 1; } 100% { translate: 0 -110vh; opacity: 0; } }
 @keyframes flameGrow { to { transform: scale(1.3, 2.2); } }
 @keyframes flame { from { scale: 1 0.8; } to { scale: 1 1.25; } }
 @media (prefers-reduced-motion: reduce) {
   .steps li.on .rocket, .steps li.on .rocket .flame { animation: none; }
   .steps li.on .rocket { translate: 0 -10px; }
-  .steps li.on:last-of-type b::after { animation: none; opacity: 0; }
 }
 .steps li:nth-child(1) { --on: #f0782a; }   /* orange */
 .steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
