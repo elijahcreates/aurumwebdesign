@@ -160,6 +160,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .steps li.on::before { width: 10px; height: 10px; margin: 4px 0 0; background: var(--on);
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--on) 18%, #fff), 0 0 0 7px transparent; animation: dotPop 0.45s ease; }
 @keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
+.steps .hop { display: none; position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
+  pointer-events: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55); }
 .steps li:nth-child(1) { --on: #f0782a; }   /* orange */
 .steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
 .steps li:nth-child(3) { --on: #a57af2; }   /* its violet */
@@ -215,7 +217,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .steps { grid-template-columns: 1fr; gap: 30px; margin-top: 40px; }
   /* the line is drawn per step, from each dot down to the next, so it stops exactly at the last dot */
   .steps::before { display: none; }
-  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 9px; bottom: -39px; width: 2px;
+  .steps li:not(:last-of-type)::after { content: ""; position: absolute; left: 4px; top: 9px; bottom: -39px; width: 2px;
     background: #e2e5ea; }
   .steps li:nth-child(1) { --next: var(--c2); }
   .steps li:nth-child(2) { --next: var(--c3); }
