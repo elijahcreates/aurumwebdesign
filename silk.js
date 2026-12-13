@@ -1,5 +1,5 @@
 // Still "silk burst" behind the FAQ section: a pale blue/periwinkle haze crossed by
-// fans of very thin threads that sweep out from near the centre, plus a few soft sparkles.
+// fans of very thin threads that sweep out from near the centre.
 // Drawn once on a 2D canvas (and again on resize), so it costs nothing while scrolling.
 (function () {
   const canvas = document.querySelector("canvas.silk");
@@ -127,19 +127,6 @@
     ];
     for (const o of fans) { o.cx = CX; o.cy = CY; if (o.fill) sheet(o, W, H, S); fan(o, W, H, S); }
 
-    // soft white sparkles
-    const dots = [[0.34, 0.1, 3], [0.51, 0.52, 5], [0.24, 0.39, 1.4], [0.53, 0.78, 2.6], [0.43, 0.88, 1.6], [0.66, 0.74, 1.8], [0.68, 0.52, 1.4], [0.72, 0.88, 1.2]];
-    for (const [x, y, r] of dots) {
-      const px = x * W, py = y * H, rr = r * dpr;
-      const g = ctx.createRadialGradient(px, py, 0, px, py, rr * 3);
-      g.addColorStop(0, "rgba(255,255,255,0.95)");
-      g.addColorStop(0.3, "rgba(255,255,255,0.6)");
-      g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(px, py, rr * 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
 
   // redraw when the section changes size (window resize, a question opening)
