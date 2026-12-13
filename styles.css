@@ -131,26 +131,32 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* Process: centred heading over a gradient timeline, thread ribbons (waves.js) above and below */
 /* left-aligned like the other sections, over the flowing-ribbons photo */
 /* fine thread waves drawn by threads.js behind the timeline, as in the mockup */
-#process { position: relative; overflow: hidden; isolation: isolate; background: #fff; }
+/* the section is tall; its content stays pinned on screen while you scroll through it, and the
+   active dot steps from Discover to Launch (script.js sets .on) */
+#process { position: relative; padding: 0; height: 260vh; background: #fff; }
+.proc-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; isolation: isolate; }
+.proc-pin > .wrap { width: 100%; }
+@media (max-height: 560px) { #process { height: auto; } .proc-pin { position: relative; height: auto; padding: 80px 0; } }
 .threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
 #process h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 28px; background: #f0782a; }
 .proc-cta { display: flex; justify-content: center; margin-top: 64px; }
 .pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
 .pill-peri:hover { background: #5a6fe8; }
-.steps { --c1: #f0782a; --c2: #b9bdc5; --c3: #b9bdc5; --c4: #687ef6;
-  position: relative; list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.steps { position: relative; list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
 .steps::before { content: ""; position: absolute; top: 9px; left: 5px; right: calc(25% - 26px); height: 2px; border-radius: 2px;
   background: #e2e5ea; }
 .steps li { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; padding-top: 38px; color: var(--ink-2); font-size: 0.98rem; }
-.steps li::before { content: ""; position: absolute; top: 0; left: 0; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%;
-  background: var(--dot); box-shadow: 0 0 0 7px color-mix(in srgb, var(--dot) 16%, transparent); }
-.steps li:nth-child(1) { --dot: var(--c1); }
-.steps li:nth-child(2) { --dot: var(--c2); }
-.steps li:nth-child(3) { --dot: var(--c3); }
-.steps li:nth-child(4) { --dot: var(--c4); }
-.steps li::before { z-index: 1; }
-/* the middle steps are hollow grey rings, as in the mockup */
-.steps li:nth-child(2)::before, .steps li:nth-child(3)::before { width: 8px; height: 8px; margin: 5px 0 0 1px; box-shadow: 0 0 0 5px #fff, 0 0 0 6.5px #d3d7dd; }
+/* every step starts as a hollow grey ring; the active one fills with its colour */
+.steps li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; width: 8px; height: 8px; margin: 5px 0 0 1px; border-radius: 50%;
+  background: #b9bdc5; box-shadow: 0 0 0 5px #fff, 0 0 0 6.5px #d3d7dd;
+  transition: background-color 0.35s, box-shadow 0.35s, width 0.35s, height 0.35s, margin 0.35s; }
+.steps li.on::before { width: 10px; height: 10px; margin: 4px 0 0; background: var(--on);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--on) 18%, #fff), 0 0 0 7px transparent; animation: dotPop 0.45s ease; }
+@keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
+.steps li:nth-child(1) { --on: #f0782a; }   /* orange */
+.steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
+.steps li:nth-child(3) { --on: #a57af2; }   /* its violet */
+.steps li:nth-child(4) { --on: #7cc3f6; }   /* the icy blue of the FAQs */
 .steps span { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
 .steps b { color: var(--ink); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
 
@@ -208,7 +214,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .steps li:nth-child(2) { --next: var(--c3); }
   .steps li:nth-child(3) { --next: var(--c4); }
   .steps li { justify-items: start; padding: 0 0 0 40px; }
-  .steps li::before { left: 0; margin-left: 0; }
+  .steps li::before { left: 0; }
   .cta { padding: 100px 0; }
 }
 @media (max-width: 480px) {
