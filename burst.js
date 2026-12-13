@@ -42,7 +42,7 @@
 
   // colour of a ray's tip: deep indigo when it lies flat, lighter blue-violet when it stands upright
   const rayCol = (f, a) => {
-    const r = Math.round(30 + 10 * f), g = Math.round(120 - 50 * f), b = Math.round(235 - 5 * f);
+    const r = Math.round(90 - 45 * f), g = Math.round(115 - 80 * f), b = Math.round(240 - 5 * f);
     return `rgba(${r},${g},${b},${a})`;
   };
 
@@ -58,11 +58,11 @@
     ctx.save();
     ctx.translate(ox, oy); ctx.scale(1, ry / rx);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.06);
-    g.addColorStop(0, "rgba(40,130,240,0.85)");
-    g.addColorStop(0.25, "rgba(110,175,245,0.6)");
-    g.addColorStop(0.55, "rgba(185,215,250,0.55)");
-    g.addColorStop(0.8, "rgba(210,228,252,0.35)");
-    g.addColorStop(1, "rgba(225,238,253,0)");
+    g.addColorStop(0, "rgba(246,162,110,0.95)");
+    g.addColorStop(0.3, "rgba(240,140,160,0.8)");
+    g.addColorStop(0.55, "rgba(200,160,246,0.8)");
+    g.addColorStop(0.8, "rgba(214,190,248,0.45)");
+    g.addColorStop(1, "rgba(226,208,250,0)");
     ctx.fillStyle = g;
     ctx.fillRect(-rx * 1.2, -rx * 1.2, rx * 2.4, rx * 1.2);
     ctx.restore();
@@ -71,8 +71,8 @@
     for (const p of rays) {
       const ex = ox + Math.cos(p.a) * rx * p.len, ey = oy - Math.sin(p.a) * ry * p.len;
       const gr = ctx.createLinearGradient(ox, oy, ex, ey);
-      gr.addColorStop(0, "rgba(30,120,235,0)");
-      gr.addColorStop(0.35, `rgba(30,120,235,${(0.22 * p.w).toFixed(3)})`);
+      gr.addColorStop(0, "rgba(245,150,95,0)");
+      gr.addColorStop(0.35, `rgba(238,128,130,${(0.16 * p.w).toFixed(3)})`);   // warm near the source
       gr.addColorStop(1, rayCol(p.flat, 0.45 * p.w));
       ctx.strokeStyle = gr;
       ctx.lineWidth = 0.5 + 0.4 * p.w;
