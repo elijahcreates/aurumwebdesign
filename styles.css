@@ -133,11 +133,18 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* fine thread waves drawn by threads.js behind the timeline, as in the mockup */
 /* the section is tall; its content stays pinned on screen while you scroll through it, and the
    active dot steps from Discover to Launch (script.js sets .on) */
-#process { position: relative; padding: 0; height: 260vh; background: #fff; }
-.proc-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; isolation: isolate; }
+#process { position: relative; padding: 0; height: 260vh; background: #fefefe; }
+.proc-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; isolation: isolate;
+  /* the waves from the mockup picture: its top and bottom bands, each pinned to an edge at full width */
+  background-color: #fefefe;
+  background-image: url("process-top.png?v=4"), url("process-bottom.png?v=4");
+  background-position: center top, center bottom; background-size: 100% auto, 100% auto; background-repeat: no-repeat; }
+@supports (background-image: image-set(url("a.webp") type("image/webp"))) {
+  .proc-pin { background-image: image-set(url("process-top.webp?v=4") type("image/webp"), url("process-top.png?v=4") type("image/png")),
+                                image-set(url("process-bottom.webp?v=4") type("image/webp"), url("process-bottom.png?v=4") type("image/png")); }
+}
 .proc-pin > .wrap { width: 100%; }
 @media (max-height: 560px) { #process { height: auto; } .proc-pin { position: relative; height: auto; padding: 80px 0; } }
-.threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
 #process h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: 28px; background: #f0782a; }
 .proc-cta { display: flex; justify-content: center; margin-top: 64px; }
 .pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
