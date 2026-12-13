@@ -34,7 +34,7 @@
   // the ball rests on a stage; when the stage changes it jumps there in an arc (over the line when
   // it runs across, out to the right when it runs down), and the line fills in behind it
   let shown = -1, flying = false;
-  const place = (i) => { pulse.style.transform = `translate(${c[i][0] - 7}px, ${c[i][1] - 7}px)`; };
+  const place = (i) => { pulse.style.transform = `translate(${c[i][0] - 5}px, ${c[i][1] - 5}px)`; };
   const fillTo = (i) => {
     if (across) { fill.style.width = c[i][0] - c[0][0] + "px"; fill.style.height = ""; }
     else { fill.style.height = c[i][1] - c[0][1] + "px"; fill.style.width = ""; }
@@ -67,7 +67,7 @@
     for (let k = 0; k <= 16; k++) {
       const t = k / 16, bump = 4 * t * (1 - t) * lift;
       const x = x0 + dx * t + (across ? 0 : bump), y = y0 + dy * t - (across ? bump : 0);
-      frames.push({ transform: `translate(${x - 7}px, ${y - 7}px) scale(${1 + 0.3 * Math.sin(Math.PI * t)})`, offset: t });
+      frames.push({ transform: `translate(${x - 5}px, ${y - 5}px) scale(${1 + 0.3 * Math.sin(Math.PI * t)})`, offset: t });
     }
     place(at);
     flying = true;
