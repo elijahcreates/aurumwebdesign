@@ -124,10 +124,14 @@
     const len = [0];
     for (let i = 1; i < path.length; i++) len.push(len[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const L = len[len.length - 1];
+    // keep the heading continuous: atan2 wraps at ±180°, which would spin the rocket a full turn in one frame
+    let prev = 0;
     const frames = path.map((p, i) => {
       const q = path[Math.min(i + 1, path.length - 1)], o = path[Math.max(i - 1, 0)];
-      const ang = Math.atan2(q[1] - o[1], q[0] - o[0]) * 180 / Math.PI + 90;
-      return { transform: `translate(${p[0] - sx}px, ${p[1] - sy}px) rotate(${i ? ang : 0}deg)`, offset: len[i] / L };
+      let ang = i ? Math.atan2(q[1] - o[1], q[0] - o[0]) * 180 / Math.PI + 90 : 0;
+      ang -= 360 * Math.round((ang - prev) / 360);
+      prev = ang;
+      return { transform: `translate(${p[0] - sx}px, ${p[1] - sy}px) rotate(${ang}deg)`, offset: len[i] / L };
     });
     const timing = { duration: wide ? 3800 : 3000, easing: "cubic-bezier(.4,0,.75,.6)", fill: "forwards" };
     // the exhaust: three strokes along the same path, only their last stretch showing, so the tail
