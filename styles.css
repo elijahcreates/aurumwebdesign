@@ -296,7 +296,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 @media (max-width: 480px) { .chat { right: 14px; bottom: 14px; } .chat-fab { width: 56px; height: 56px; } }
 @media (prefers-reduced-motion: reduce) { .chat-panel, .typing span { animation: none; } }
 
-/* ---------- Opening animation (first visit of a session) ---------- */
+/* ---------- Opening animation (every visit) ---------- */
 .intro {
   position: fixed; inset: 0; z-index: 5000;
   display: grid; place-items: center;

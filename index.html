@@ -30,10 +30,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Lexend:wght@500&family=Cormorant+Garamond:wght@400;700&family=Jost:wght@350&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=145">
+  <link rel="stylesheet" href="styles.css?v=146">
 </head>
 <body>
-  <!-- Opening animation: plays on the first visit of a session -->
+  <!-- Opening animation: plays on every visit -->
   <div class="intro" aria-hidden="true">
     <div class="intro-mark">
       <svg viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" pathLength="1"/></svg>
@@ -42,10 +42,9 @@
   </div>
   <script>
     (function () {
-      var el = document.querySelector(".intro"), seen = false, reduce = false;
+      var el = document.querySelector(".intro"), reduce = false;
       try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-      try { seen = !!sessionStorage.getItem("aurumIntro"); sessionStorage.setItem("aurumIntro", "1"); } catch (e) {}
-      if (seen || reduce) { el.remove(); return; }
+      if (reduce) { el.remove(); return; }
       setTimeout(function () { el.remove(); }, 2400);
     })();
   </script>
