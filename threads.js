@@ -85,28 +85,32 @@
     const btn = sec.querySelector(".proc-cta a");
     const by = btn ? rel(btn.getBoundingClientRect())[1] : sy + H * 0.2;
     const wide = W > 860;
-    const ld = items[items.length - 1].getBoundingClientRect(), [lx, ly] = [ld.left - P.left + 5, ld.top - P.top + 9];
-    const pts = wide ? [                   // up off the Launch dot, a wide loop back over the headline,
-      [sx, sy],                            // down past Design, round under the button, out to the right
-      [lx + 12, ly - H * 0.1],
-      [lx - W * 0.02, ly - H * 0.24],
-      [(lx + dx) / 2, Math.max(40, ly - H * 0.37)],
-      [dx - W * 0.07, ly - H * 0.16],
-      [dx - W * 0.09, (ly + by) / 2],
+    const pts = wide ? [                   // straight up from the pad, a wide loop back over the headline,
+      [sx, sy],                            // down past Design, round under the button, then up and away
+      [sx, sy - H * 0.12],                 // off the top-right corner
+      [sx - W * 0.05, sy - H * 0.27],
+      [(sx + dx) / 2, Math.max(40, sy - H * 0.37)],
+      [dx - W * 0.07, sy - H * 0.16],
+      [dx - W * 0.09, (sy + by) / 2],
       [dx + W * 0.04, by + H * 0.1],
-      [(dx + lx) / 2 + W * 0.05, by + H * 0.08],
-      [lx + W * 0.05, by - H * 0.02],
-      [W + 420, ly - H * 0.06],
-    ] : [                                  // the timeline runs down the page: same loop, turned to fit
-      [sx, sy],
-      [sx + 10, sy - H * 0.14],
-      [W * 0.45, sy - H * 0.24],
-      [W * 0.64, sy - H * 0.1],
-      [W * 0.66, sy + H * 0.02],
-      [W * 0.6, by + 70],
-      [W * 0.8, by + 55],
-      [W + 420, by + 20],
-    ];
+      [(dx + sx) / 2 + W * 0.05, by + H * 0.06],
+      [sx + W * 0.1, sy - H * 0.05],
+      [W + 260, -260],
+    ] : (() => {                           // the timeline runs down the page: up, one loop-the-loop,
+      const cx = W * 0.56, cy = sy - H * 0.16, r = Math.min(W * 0.17, H * 0.09);   // then off the top-right
+      return [
+        [sx, sy],
+        [sx, sy - H * 0.08],
+        [cx - r * 0.8, cy + r * 0.2],
+        [cx - r * 0.2, cy - r],
+        [cx + r, cy - r * 0.1],
+        [cx + r * 0.2, cy + r],
+        [cx - r, cy + r * 0.1],
+        [cx - r * 0.3, cy - r * 0.9],
+        [W * 0.86, cy - H * 0.16],
+        [W + 260, -260],
+      ];
+    })();
     // smooth curve through the points (Catmull-Rom), sampled finely
     const P2 = [pts[0], ...pts, pts[pts.length - 1]], path = [];
     for (let i = 1; i < P2.length - 2; i++) {
