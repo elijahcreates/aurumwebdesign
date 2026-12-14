@@ -328,3 +328,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 }
 @keyframes introMarkOut { to { opacity: 0; scale: 1.2; } }
 @keyframes introOut { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+
+/* Process section held still: the page stops scrolling (and a flick's momentum stops) until it lets go */
+html.proc-held, html.proc-held body { overflow: hidden; overscroll-behavior: none; }
+html.proc-held { scrollbar-gutter: stable; }

@@ -161,6 +161,9 @@
   let locked = false, release = false, lastTop = sec.getBoundingClientRect().top, bypass = 0, lastMove = 0;
   const secTop = () => sec.getBoundingClientRect().top + scrollY;
   const settle = () => window.scrollTo({ top: secTop(), behavior: "instant" });
+  // while held, the page itself stops scrolling: this kills a fast flick's momentum at once, so the
+  // flick and the snap back to the section don't fight each other and shake the page
+  const hold = (on) => document.documentElement.classList.toggle("proc-held", on);
 
   // one gesture moves one stage; past the last stage in that direction the page is released
   function advance(dir) {
@@ -183,7 +186,7 @@
       const up = lastTop < 0 && top >= 0 && cur > 0;
       const upFromRest = lastTop === 0 && top > 1 && cur > 0;      // swiping back up from Launch
       if (down || up || upFromRest) {
-        locked = true; release = false;
+        locked = true; release = false; hold(true);
         // the swipe that brought you here only brings you here (unless it was a swipe back up from rest)
         wDone = !upFromRest; ty = null; lastMove = upFromRest ? 0 : Date.now();
         settle();
@@ -207,7 +210,7 @@
     const dy = ty - e.touches[0].clientY;
     if (Math.abs(dy) > 36) { advance(dy > 0 ? 1 : -1); ty = null; }
   }, { passive: false });
-  const letGo = () => { if (release) { locked = false; release = false; } };
+  const letGo = () => { if (release) { locked = false; release = false; hold(false); } };
   addEventListener("touchend", () => { ty = null; letGo(); }, { passive: true });
 
   // wheel and trackpad: one stage per gesture (a gesture ends after a short pause)
@@ -233,6 +236,6 @@
   // menu links and buttons that jump to a section pass straight through
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (a) { bypass = Date.now() + 2500; locked = false; release = false; }
+    if (a) { bypass = Date.now() + 2500; locked = false; release = false; hold(false); }
   });
 })();
