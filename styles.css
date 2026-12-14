@@ -295,3 +295,36 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 .chat-note { flex: none; margin: 0; padding: 4px 16px 14px; color: var(--muted); font-size: 0.74rem; }
 @media (max-width: 480px) { .chat { right: 14px; bottom: 14px; } .chat-fab { width: 56px; height: 56px; } }
 @media (prefers-reduced-motion: reduce) { .chat-panel, .typing span { animation: none; } }
+
+/* ---------- Opening animation (first visit of a session) ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 5000;
+  display: grid; place-items: center;
+  background: #0d0c0a; pointer-events: none;
+  clip-path: inset(0 0 0 0);
+  animation: introOut 0.9s cubic-bezier(0.76, 0, 0.24, 1) 1.25s forwards;
+}
+.intro-mark {
+  position: relative; width: 96px; height: 96px;
+  display: grid; place-items: center;
+  animation: introMarkOut 0.5s ease-in 1.1s forwards;
+}
+.intro-mark svg { position: absolute; inset: 0; overflow: visible; }
+.intro-mark rect {
+  fill: none; stroke: #c9a24a; stroke-width: 2;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: introDraw 1s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.intro-mark span {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 700; font-size: 2.9rem; line-height: 1; color: #e6c77e;
+  opacity: 0;
+  animation: introAu 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+}
+@keyframes introDraw { to { stroke-dashoffset: 0; } }
+@keyframes introAu {
+  from { opacity: 0; scale: 0.8; filter: blur(8px); }
+  to { opacity: 1; scale: 1; filter: blur(0); }
+}
+@keyframes introMarkOut { to { opacity: 0; scale: 1.2; } }
+@keyframes introOut { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
