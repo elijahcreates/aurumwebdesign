@@ -38,6 +38,14 @@ img, svg { display: block; }
 .nav-links .caret { width: 10px; height: 10px; margin-top: 1px; transition: translate 0.2s; }
 .nav-links a:hover .caret { translate: 0 1px; }
 .nav-cta { margin-left: auto; }
+/* Ads button: Truus-style orange pill (truus.co nav button) with a pink "new!" bubble */
+.nav-ads { position: relative; display: inline-flex; flex: none; margin-left: auto; }
+.nav-ads + .nav-cta { margin-left: 14px; }
+.nav-ads-in { display: inline-block; font-family: "Epilogue", sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px; line-height: 1;
+  background: #f5693c; color: #1a1a1a; padding: 10px 16px 8px; border-radius: 999px; border-bottom-left-radius: 2px; }
+.nav-ads .sm { display: none; }
+.nav-ads-new { position: absolute; left: 70%; bottom: 74%; font-family: "Epilogue", sans-serif; font-weight: 800; font-size: 0.8rem; line-height: 1;
+  background: #f0befa; color: #000; padding: 5px 7px 3px; border-radius: 50px 50px 50px 0; white-space: nowrap; transform-origin: left bottom; pointer-events: none; }
 
 /* Pills */
 .pill { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.62em 1.1em; border-radius: 999px; font-size: 0.95rem; font-weight: 600; transition: background-color 0.2s, opacity 0.2s, box-shadow 0.2s; }
@@ -206,8 +214,11 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 }
 @media (max-width: 480px) {
   .wrap { padding: 0 18px; }
-  .nav-in { height: 64px; }
-  .nav-cta { font-size: 0.85rem; }
+  .nav-in { height: 64px; gap: 12px; }
+  .nav-cta { font-size: 0.85rem; white-space: nowrap; }
+  .nav-ads-in { font-size: 0.95rem; padding: 8px 12px 6px; }
+  .nav-ads .lg { display: none; } .nav-ads .sm { display: inline; }
+  .nav-ads + .nav-cta { margin-left: 10px; }
   .hero-cta .pill { flex: 1 1 auto; justify-content: center; }
   .foot-in { flex-direction: column; }
 }
