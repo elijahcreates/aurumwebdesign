@@ -332,3 +332,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* Process section held still: the page stops scrolling (and a flick's momentum stops) until it lets go */
 html.proc-held, html.proc-held body { overflow: hidden; overscroll-behavior: none; }
 html.proc-held { scrollbar-gutter: stable; }
+
+/* footer link to the other page (Ads & videos / Websites) */
+.foot-link { color: var(--ink); font-weight: 600; font-family: var(--display); }
+.foot-link:hover { color: #533afd; }
