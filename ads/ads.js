@@ -4,7 +4,7 @@
 //  - scroll-in: headings, cards and answers fade and rise into place as they come into view (Apple style)
 //  - spotlight cards: a soft glow follows the pointer across the "What we make" cards (Linear style)
 //  - magnetic buttons: buttons lean towards the mouse (award-site style, mouse only)
-//  - card stacking: the "How it works" cards pin and stack, the ones underneath easing back (award-site style)
+//  - stepper: "How it works" opens one step at a time with a progress line (stripe.com/atlas style)
 (() => {
   "use strict";
   let reduce = false;
@@ -41,8 +41,6 @@
   // -- big text zoom ---------------------------------------------------------------------------
   const hero = document.querySelector(".ads-hero");
   const heroIn = hero && hero.querySelector(".ads-hero-in > div");
-  // -- card stacking ---------------------------------------------------------------------------
-  const cards = [...document.querySelectorAll(".how li")];
 
   let ticking = false;
   const onScroll = () => {
@@ -56,13 +54,6 @@
         heroIn.style.transform = `scale(${1 + p * 0.22})`;
         heroIn.style.opacity = String(Math.max(0, 1 - p * 1.15));
       }
-      // each card eases back and dims as the next one slides over it
-      for (let k = 0; k < cards.length - 1; k++) {
-        const a = cards[k].getBoundingClientRect(), b = cards[k + 1].getBoundingClientRect();
-        const cover = Math.min(1, Math.max(0, 1 - (b.top - a.top) / Math.max(1, a.height)));
-        cards[k].style.transform = `scale(${1 - cover * 0.06})`;
-        cards[k].style.filter = `brightness(${1 - cover * 0.08})`;
-      }
     });
   };
   addEventListener("scroll", onScroll, { passive: true });
@@ -71,7 +62,7 @@
 
   // -- scroll-in -------------------------------------------------------------------------------
   const groups = [
-    ".block h2", ".block .sub", ".make-card", ".size", ".faq-list details",
+    ".block h2", ".block .sub", ".make-card", ".size", ".step", ".sfaq-list details",
     ".cta h2", ".cta p", ".cta .hero-cta",
   ];
   const els = [];
@@ -122,4 +113,45 @@
       b.addEventListener("pointerleave", () => { b.style.transform = ""; });
     });
   }
+})();
+
+// "How it works" stepper: one step open at a time. On wide screens it moves on by itself
+// every ~4.7s while in view, with a progress line under the open step (as on stripe.com/atlas).
+(() => {
+  "use strict";
+  const steps = [...document.querySelectorAll(".stepper .step")];
+  if (!steps.length) return;
+  let reduce = false, wide = () => false;
+  try {
+    reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mq = matchMedia("(min-width: 940px)"); wide = () => mq.matches;
+  } catch (e) {}
+  const DUR = 4700;
+  let cur = 0, t0 = 0, seen = false, raf = 0;
+  const show = (i) => {
+    cur = i; t0 = performance.now();
+    steps.forEach((s, k) => {
+      s.open = k === i;
+      s.classList.toggle("on", k === i && !reduce && wide());
+      s.querySelector(".step-bar span").style.setProperty("--p", 0);
+    });
+  };
+  steps.forEach((s, k) => s.querySelector("summary").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (s.open && !wide()) { s.open = false; return; }
+    show(k);
+  }));
+  const tick = (now) => {
+    raf = requestAnimationFrame(tick);
+    if (!seen || reduce || !wide()) { t0 = now; return; }
+    const p = Math.min(1, (now - t0) / DUR);
+    steps[cur].querySelector(".step-bar span").style.setProperty("--p", p);
+    if (p >= 1) show((cur + 1) % steps.length);
+  };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((l) => l.forEach((e) => { seen = e.isIntersecting; }), { threshold: 0.4 })
+      .observe(steps[0].parentElement);
+  } else seen = true;
+  show(0);
+  raf = requestAnimationFrame(tick);
 })();

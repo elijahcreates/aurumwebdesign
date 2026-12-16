@@ -31,14 +31,47 @@
 .f-45 { aspect-ratio: 4 / 5; }
 .f-11 { aspect-ratio: 1; }
 
-/* how it works: cards that pin and stack as you scroll */
-.how { list-style: none; display: grid; gap: 28px; margin: 44px 0 0; padding: 0; max-width: 720px; }
-.how li { position: sticky; top: calc(110px + var(--k, 0) * 18px); display: grid; gap: 6px; align-content: center; min-height: 190px;
-  padding: 34px 36px; border-radius: 20px; background: #fff; color: var(--ink-2); font-size: 1.1rem; transform-origin: 50% 0;
-  box-shadow: 0 30px 60px -30px rgba(50, 50, 93, 0.3), 0 18px 36px -18px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--line); }
-.how li:nth-child(2) { --k: 1; } .how li:nth-child(3) { --k: 2; } .how li:nth-child(4) { --k: 3; }
-.how li:not(:last-child) { margin-bottom: 26vh; }
-.how b { color: var(--ink); font-family: var(--display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+/* how it works: auto-advancing stepper, after the one on stripe.com/atlas */
+.st-h { font-size: 32px; font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; color: #061b31; }
+.stepper { max-width: 511px; margin-top: 24px; }
+.step { position: relative; padding-bottom: 12px; transition: padding 0.36s cubic-bezier(0.65, 0.05, 0.36, 1); }
+.step[open] { padding-bottom: 24px; }
+.step::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: #e5edf5; }
+.step:last-child::after { display: none; }
+.step summary { list-style: none; cursor: pointer; padding: 28px 0 32px; margin-bottom: -24px; }
+.step summary::-webkit-details-marker { display: none; }
+.step summary span { font-size: 22px; font-weight: 300; line-height: 1.1; letter-spacing: -0.01em; color: #061b31; }
+.step-c { padding-bottom: 8px; }
+.step-c p, .sfaq-c p { margin: 0; font-size: 16px; font-weight: 300; line-height: 1.4; color: #50617a; }
+.step-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; overflow: hidden; z-index: 1; opacity: 0; transition: opacity 0.3s ease-out; }
+.step-bar span { position: absolute; inset: 0; background: linear-gradient(270deg, #f6ae5a 23.88%, #f68f32 69.69%); clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0); }
+.step.on .step-bar { opacity: 1; }
+@supports (interpolate-size: allow-keywords) {
+  .step, .sfaq-list details { interpolate-size: allow-keywords; }
+  .step::details-content, .sfaq-list details::details-content { height: 0; overflow: hidden;
+    transition: height 0.36s cubic-bezier(0.65, 0.05, 0.36, 1), content-visibility 0.36s allow-discrete; }
+  .step[open]::details-content, .sfaq-list details[open]::details-content { height: auto; }
+}
+
+/* FAQ, after the one on stripe.com/atlas */
+.sfaq { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; row-gap: 32px; align-items: start; }
+.sfaq-h { grid-column: span 4; margin-top: 11px; padding-right: 24px; }
+.sfaq-h h2, .sfaq-h p { margin: 0; font-size: 26px; font-weight: 300; line-height: 1.12; letter-spacing: -0.01em; color: #061b31; }
+.sfaq-h p { color: #64748d; }
+.sfaq-list { grid-column: span 8; }
+.sfaq-list details { border-top: 1px dashed #e5edf5; border-bottom: 1px dashed #e5edf5; }
+.sfaq-list details + details { border-top-color: transparent; }
+.sfaq-list summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 16px 0; color: #061b31; }
+.sfaq-list summary::-webkit-details-marker { display: none; }
+.sfaq-list summary > span:first-child { font-size: 18px; font-weight: 300; line-height: 1.4; }
+.sfaq-list summary:hover { color: #533afd; }
+.xt { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 2px; background: #e8e9ff; }
+.xt svg { fill: #533afd; }
+.xt path { transform-origin: center; transition: transform 0.36s cubic-bezier(0.65, 0.05, 0.36, 1), opacity 0.36s cubic-bezier(0.65, 0.05, 0.36, 1); }
+.xt .xv { transform: rotate(calc(var(--x, 0) * 90deg)); opacity: calc(1 - var(--x, 0)); }
+.xt .xh { transform: rotate(calc(var(--x, 0) * 90deg)); }
+.sfaq-list details[open] .xt { --x: 1; }
+.sfaq-c { padding-bottom: 16px; margin-right: 52px; }
 
 .nav-links a[aria-current="page"] { color: var(--ink); }
 
@@ -49,8 +82,7 @@
   .make-grid { grid-template-columns: 1fr; }
   .sizes { gap: 28px; }
   .frame { width: 84px; }
-  .how li { top: calc(88px + var(--k, 0) * 14px); min-height: 170px; padding: 28px 26px; }
-  .how b { font-size: 1.35rem; }
+  .sfaq-h, .sfaq-list { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   .sizes { justify-content: space-between; gap: 12px; }
@@ -92,5 +124,3 @@ body.ads-page { --display: "Geist", system-ui, -apple-system, "Segoe UI", Roboto
 /* magnetic buttons */
 .pill.mag { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, box-shadow 0.2s; }
 
-/* card stacking: the cards underneath ease back (transform set in ads.js) */
-.anim .how li { will-change: transform; }
