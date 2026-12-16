@@ -133,9 +133,9 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* left-aligned like the other sections, over the flowing-ribbons photo */
 /* Process: the waves from the mockup picture at the top and bottom of the section, and the four
    stages as cards that pin and stack as you scroll (stack.js eases the covered cards back) */
-#process { position: relative; padding: 0; background: #fefefe; }
+#process { position: relative; padding: 0; background: #fcf8f1; }
 .proc-pin { position: relative; padding: clamp(110px, 15vw, 210px) 0 clamp(150px, 19vw, 290px);
-  background-color: #fefefe;
+  background-color: #fcf8f1; background-blend-mode: multiply;
   background-image: url("process-top.png?v=5"), url("process-bottom.png?v=5");
   background-position: center top, center bottom; background-size: 100% auto, 100% auto; background-repeat: no-repeat; }
 @supports (background-image: image-set(url("a.webp") type("image/webp"))) {
@@ -152,8 +152,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   box-shadow: 0 30px 60px -30px rgba(50, 50, 93, 0.3), 0 18px 36px -18px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--line); }
 .stack li:nth-child(2) { --k: 1; } .stack li:nth-child(3) { --k: 2; } .stack li:nth-child(4) { --k: 3; }
 .stack li:not(:last-child) { margin-bottom: 26vh; }
-.stack li:nth-child(1) { background: rgb(246,162,110); } .stack li:nth-child(2) { background: rgb(240,140,160); } .stack li:nth-child(3) { background: rgb(200,160,246); } .stack li:nth-child(4) { background: #fff; }
-.stack li:nth-child(-n+3) { color: rgba(10,37,64,0.78); }
+.stack li:nth-child(1) { background: rgb(246,162,110); } .stack li:nth-child(2) { background: rgb(240,140,160); } .stack li:nth-child(3) { background: rgb(200,160,246); } .stack li:nth-child(4) { background: rgb(156,190,231); }
+.stack li { color: rgba(10,37,64,0.78); }
 .stack b { color: var(--ink); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
 
 /* FAQ */
