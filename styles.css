@@ -136,11 +136,11 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 #process { position: relative; padding: 0; background: #fefefe; }
 .proc-pin { position: relative; padding: clamp(110px, 15vw, 210px) 0 clamp(150px, 19vw, 290px);
   background-color: #fefefe;
-  background-image: url("process-top.png?v=4"), url("process-bottom.png?v=4");
+  background-image: url("process-top.png?v=5"), url("process-bottom.png?v=5");
   background-position: center top, center bottom; background-size: 100% auto, 100% auto; background-repeat: no-repeat; }
 @supports (background-image: image-set(url("a.webp") type("image/webp"))) {
-  .proc-pin { background-image: image-set(url("process-top.webp?v=4") type("image/webp"), url("process-top.png?v=4") type("image/png")),
-                                image-set(url("process-bottom.webp?v=4") type("image/webp"), url("process-bottom.png?v=4") type("image/png")); }
+  .proc-pin { background-image: image-set(url("process-top.webp?v=5") type("image/webp"), url("process-top.png?v=5") type("image/png")),
+                                image-set(url("process-bottom.webp?v=5") type("image/webp"), url("process-bottom.png?v=5") type("image/png")); }
 }
 .proc-pin > .wrap { position: relative; z-index: 1; width: 100%; }
 .proc-cta { display: flex; justify-content: center; margin-top: 64px; }
