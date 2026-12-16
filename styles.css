@@ -131,12 +131,10 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* Process */
 /* Process: centred heading over a gradient timeline, thread ribbons (waves.js) above and below */
 /* left-aligned like the other sections, over the flowing-ribbons photo */
-/* fine thread waves drawn by threads.js behind the timeline, as in the mockup */
-/* the section is tall; its content stays pinned on screen while you scroll through it, and the
-   active dot steps from Discover to Launch (script.js sets .on) */
+/* Process: the waves from the mockup picture at the top and bottom of the section, and the four
+   stages as cards that pin and stack as you scroll (stack.js eases the covered cards back) */
 #process { position: relative; padding: 0; background: #fefefe; }
-.proc-pin { position: relative; height: 100vh; height: 100svh; height: 100dvh; display: flex; align-items: center; overflow: hidden; isolation: isolate;
-  /* the waves from the mockup picture: its top and bottom bands, each pinned to an edge at full width */
+.proc-pin { position: relative; padding: clamp(110px, 15vw, 210px) 0 clamp(150px, 19vw, 290px);
   background-color: #fefefe;
   background-image: url("process-top.png?v=4"), url("process-bottom.png?v=4");
   background-position: center top, center bottom; background-size: 100% auto, 100% auto; background-repeat: no-repeat; }
@@ -145,46 +143,16 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
                                 image-set(url("process-bottom.webp?v=4") type("image/webp"), url("process-bottom.png?v=4") type("image/png")); }
 }
 .proc-pin > .wrap { position: relative; z-index: 1; width: 100%; }
-@media (max-height: 560px) { .proc-pin { height: auto; padding: 80px 0; } }
 .proc-cta { display: flex; justify-content: center; margin-top: 64px; }
 .pill-peri { background: #687ef6; color: #fff; padding: 0.95em 2.6em; font-size: 1.05rem; }
 .pill-peri:hover { background: #5a6fe8; }
-.steps { position: relative; list-style: none; margin: 46px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-/* the line is drawn per step, dot to next dot; once the dot has hopped past, that stretch fills with the dot's colour */
-.steps li:not(:last-of-type)::after { content: ""; position: absolute; top: 9px; left: 5px; width: calc(100% + 28px); height: 2px; border-radius: 2px;
-  background: linear-gradient(var(--on), var(--on)) left / 0% 100% no-repeat, #e2e5ea; transition: background-size var(--fill-dur, 0.7s) cubic-bezier(.45,0,.4,1); }
-.steps li.done::after { background-size: 100% 100%, auto; }
-.steps li { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; padding-top: 38px; color: var(--ink-2); font-size: 0.98rem; }
-/* every step starts as a hollow grey ring; the active one fills with its colour */
-.steps li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; width: 8px; height: 8px; margin: 5px 0 0 1px; border-radius: 50%;
-  background: #b9bdc5; box-shadow: 0 0 0 5px #fff, 0 0 0 6.5px #d3d7dd;
-  transition: background-color 0.35s, box-shadow 0.35s, width 0.35s, height 0.35s, margin 0.35s; }
-.steps li.on::before { width: 10px; height: 10px; margin: 4px 0 0; background: var(--on);
-  box-shadow: 0 0 0 7px color-mix(in srgb, var(--on) 18%, #fff), 0 0 0 7px transparent; animation: dotPop 0.45s ease; }
-@keyframes dotPop { 0% { scale: 0.4; } 60% { scale: 1.25; } 100% { scale: 1; } }
-.steps .hop { display: none; position: absolute; z-index: 2; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%;
-  pointer-events: none; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55); }
-/* the rocket beside Launch: grey and grounded until the pulse arrives, then it rumbles and takes off (its flight is in threads.js) */
-.rocket { display: inline-block; width: 32px; height: 32px; margin-left: 8px; vertical-align: -7px; color: #c3c8d0; overflow: visible; transition: color 0.4s; }
-.rocket .flame { fill: url(#exhaust); opacity: 0; transform-origin: 12px 18px; transform-box: view-box; }
-.steps li.on .rocket { color: var(--on); animation: rocketRumble 0.07s linear 0.15s 8 alternate; }
-.steps li.on .rocket .flame { opacity: 1; animation: flame 0.18s ease-in-out infinite alternate, flameGrow 1s ease-in 0.7s forwards; }
-/* its exhaust trail (drawn by threads.js along the flight path) */
-.trail { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.trail path { fill: none; stroke-linecap: round; stroke-linejoin: round; filter: blur(1.2px); }
-@keyframes rocketRumble { from { rotate: -3deg; } to { rotate: 3deg; } }
-@keyframes flameGrow { to { transform: scale(1.3, 2.2); } }
-@keyframes flame { from { scale: 1 0.8; } to { scale: 1 1.25; } }
-@media (prefers-reduced-motion: reduce) {
-  .steps li.on .rocket, .steps li.on .rocket .flame { animation: none; }
-  .steps li.on .rocket { translate: 0 -10px; }
-}
-.steps li:nth-child(1) { --on: #f0782a; }   /* orange */
-.steps li:nth-child(2) { --on: #ef6b7b; }   /* the warm red of the pricing burst */
-.steps li:nth-child(3) { --on: #a57af2; }   /* its violet */
-.steps li:nth-child(4) { --on: #687ef6; }   /* the same FAQ blue as the free-quote button */
-.steps span { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
-.steps b { color: var(--ink); font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
+.stack { list-style: none; display: grid; gap: 28px; margin: 44px 0 0; padding: 0; max-width: 720px; }
+.stack li { position: sticky; top: calc(110px + var(--k, 0) * 18px); display: grid; gap: 6px; align-content: center; min-height: 190px;
+  padding: 34px 36px; border-radius: 20px; background: #fff; color: var(--ink-2); font-size: 1.1rem; transform-origin: 50% 0; will-change: transform;
+  box-shadow: 0 30px 60px -30px rgba(50, 50, 93, 0.3), 0 18px 36px -18px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--line); }
+.stack li:nth-child(2) { --k: 1; } .stack li:nth-child(3) { --k: 2; } .stack li:nth-child(4) { --k: 3; }
+.stack li:not(:last-child) { margin-bottom: 26vh; }
+.stack b { color: var(--ink); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
 
 /* FAQ */
 #faq { position: relative; overflow: hidden; isolation: isolate; }
@@ -230,13 +198,8 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
   .hero + .block { padding-top: 82px; }
   .work-grid, .price, .faq { grid-template-columns: 1fr; gap: 24px; }
   .work-wide img { aspect-ratio: 16 / 10; }
-  /* phones: the timeline runs down the left */
-  .steps { grid-template-columns: 1fr; gap: 30px; margin-top: 40px; }
-  /* the line is drawn per step, from each dot down to the next, so it stops exactly at the last dot */
-  .steps li:not(:last-of-type)::after { left: 4px; top: 9px; bottom: -39px; width: 2px; height: auto; background-position: top; background-size: 100% 0%; }
-  .steps li.done:not(:last-of-type)::after { background-size: 100% 100%; }
-  .steps li { justify-items: start; padding: 0 0 0 40px; }
-  .steps li::before { left: 0; }
+  .stack li { top: calc(88px + var(--k, 0) * 14px); min-height: 170px; padding: 28px 26px; }
+  .stack b { font-size: 1.35rem; }
   .cta { padding: 100px 0; }
 }
 @media (max-width: 480px) {
@@ -248,7 +211,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 }
 
 /* bold words (headings, step names, questions, price, buttons) in a clean grotesk */
-.hero h1, .hero h1 span, h2, h3, .price-num, .steps b, .work-text b, .faq-list summary, .pill, .kicker b, .nav-links { font-family: var(--display); }
+.hero h1, .hero h1 span, h2, h3, .price-num, .stack b, .work-text b, .faq-list summary, .pill, .kicker b, .nav-links { font-family: var(--display); }
 
 /* Chat assistant (chat.js): a round button in the bottom-right corner that opens a small chat card */
 .chat { position: fixed; right: 20px; bottom: 20px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; font-family: var(--sans); }
@@ -328,10 +291,6 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 }
 @keyframes introMarkOut { to { opacity: 0; scale: 1.2; } }
 @keyframes introOut { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
-
-/* Process section held still: the page stops scrolling (and a flick's momentum stops) until it lets go */
-html.proc-held, html.proc-held body { overflow: hidden; overscroll-behavior: none; }
-html.proc-held { scrollbar-gutter: stable; }
 
 /* footer link to the other page (Ads & videos / Websites) */
 .foot-link { color: var(--ink); font-weight: 600; font-family: var(--display); }
