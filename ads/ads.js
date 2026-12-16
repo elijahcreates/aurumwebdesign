@@ -1,157 +1,213 @@
-// Ads & videos page animations:
-//  - split-text reveal: the headline's words slide up out of a mask, one after another (award-site style)
-//  - big text zoom: the hero headline grows and fades as you scroll past it (Apple style)
-//  - scroll-in: headings, cards and answers fade and rise into place as they come into view (Apple style)
-//  - spotlight cards: a soft glow follows the pointer across the "What we make" cards (Linear style)
-//  - magnetic buttons: buttons lean towards the mouse (award-site style, mouse only)
-//  - stepper: "How it works" opens one step at a time with a progress line (stripe.com/atlas style)
+// Ads & videos page motion, copied from the Truus agency site (truus.co, Awwwards Site of the Day):
+//  - Lenis smooth scroll synced with GSAP
+//  - pinned horizontal words whose letters bounce in with elastic easing
+//  - fanned service cards that spread apart with an elastic bounce on hover (stacked scroll reveal on phones)
+//  - cards and labels that fling with inertia when the mouse leaves them
+//  - hand-drawn lines that draw themselves in on scroll
+//  - double marquee of colour tiles
+//  - footer letters that pop up and get pushed by fast mouse swipes, wiggling links
+//  - pink "click" cursor bubble, and a tab title that changes when you leave the tab
 (() => {
   "use strict";
+  const titleOrig = document.title;
+  document.addEventListener("visibilitychange", () => {
+    document.title = document.hidden ? "Hey, over here! \u{1F44B}" : titleOrig;
+  });
+
   let reduce = false;
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  if (reduce) return;
-  const root = document.documentElement;
-  root.classList.add("anim");
+  if (reduce || !window.gsap || !window.ScrollTrigger) return;
+  document.documentElement.classList.add("anim");
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.InertiaPlugin) gsap.registerPlugin(InertiaPlugin);
 
-  // -- split-text reveal ----------------------------------------------------------------------
-  const h1 = document.querySelector(".ads-hero h1");
-  if (h1) {
-    let i = 0;
-    const walk = (node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-            const w = document.createElement("span"); w.className = "w";
-            const wi = document.createElement("span"); wi.className = "wi"; wi.textContent = part;
-            wi.style.setProperty("--i", i++);
-            w.appendChild(wi); frag.appendChild(w);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1) walk(n);
-      });
-    };
-    walk(h1);
-    h1.style.setProperty("--n", i);
-    h1.classList.add("split");
+  const W = () => innerWidth;
+  const isPhone = matchMedia("(max-width: 768px)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // -- smooth scroll ---------------------------------------------------------------------------
+  if (window.Lenis) {
+    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
   }
 
-  // -- big text zoom ---------------------------------------------------------------------------
-  const hero = document.querySelector(".ads-hero");
-  const heroIn = hero && hero.querySelector(".ads-hero-in > div");
+  const drawIn = (paths, trigger, opts = {}) => {
+    paths = gsap.utils.toArray(paths);
+    paths.forEach((p) => {
+      const len = p.getTotalLength ? p.getTotalLength() : 700;
+      gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+    });
+    return gsap.to(paths, Object.assign({
+      strokeDashoffset: 0, duration: 1.2, ease: "power3.out", stagger: 0.3,
+      scrollTrigger: { trigger, start: "top 70%", toggleActions: "play none none reverse" },
+    }, opts));
+  };
 
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      if (heroIn) {
-        const h = hero.offsetHeight;
-        const p = Math.min(1, Math.max(0, scrollY / (h * 0.75)));
-        heroIn.style.transform = `scale(${1 + p * 0.22})`;
-        heroIn.style.opacity = String(Math.max(0, 1 - p * 1.15));
-      }
+  // -- hero ------------------------------------------------------------------------------------
+  const hero = document.querySelector(".hero");
+  const heroTl = gsap.timeline({ delay: 0.15 });
+  heroTl
+    .from(".hero .badge", { scale: 0, rotation: -30, duration: 1.2, ease: "elastic.out(1, 0.4)" })
+    .from(".hero .main-title", { y: 60, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.1)
+    .from(".hero .lead, .hero .cta-row", { y: 30, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.1 }, 0.35)
+    .from(".hero .label", { scale: 0, opacity: 0, rotation: () => (Math.random() - 0.5) * 60, duration: 1.7, ease: "elastic.out(1, 0.4)", stagger: 0.12 }, 0.5)
+    .from(".blob-hero", { scale: 0.4, opacity: 0, duration: 1.4, ease: "elastic.out(1, 0.6)" }, 0.2);
+  const heroLines = hero.querySelectorAll(".draw path");
+  heroLines.forEach((p) => { const l = p.getTotalLength(); gsap.set(p, { strokeDasharray: l, strokeDashoffset: l }); });
+  heroTl.to(heroLines, { strokeDashoffset: 0, duration: 1.2, ease: "power3.out", stagger: 0.3 }, 0.7);
+
+  // -- horizontal words ------------------------------------------------------------------------
+  const hw = document.querySelector(".hwords");
+  if (hw) {
+    const track = hw.querySelector(".hwords-track");
+    const entrance = innerHeight, pinned = isPhone ? 1800 : 2500;
+    const scrollTween = gsap.timeline({
+      scrollTrigger: { trigger: hw, start: "top bottom", end: () => `+=${entrance + pinned}`, scrub: 1, invalidateOnRefresh: true },
+    });
+    scrollTween
+      .fromTo(track, { x: () => W() }, { x: () => W() * 0.5, ease: "none", duration: entrance })
+      .to(track, { x: () => -(track.scrollWidth - W() * 0.5), ease: "none", duration: pinned });
+    ScrollTrigger.create({ trigger: hw, start: "top top", end: () => `+=${pinned}`, pin: true, pinSpacing: true, invalidateOnRefresh: true });
+    hw.querySelectorAll(".letter").forEach((letter) => {
+      gsap.from(letter, {
+        yPercent: (Math.random() - 0.5) * 500, rotation: (Math.random() - 0.5) * 60, ease: "elastic.out(1.2, 1)",
+        scrollTrigger: { trigger: letter, containerAnimation: scrollTween, start: "left 90%", end: "left 50%", scrub: 0.5 },
+      });
+    });
+    hw.querySelectorAll(".hw-arrow path, .hw-arrow-end path").forEach((p) => {
+      const len = p.getTotalLength();
+      gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+      gsap.to(p, { strokeDashoffset: 0, scrollTrigger: { trigger: p.closest("svg"), containerAnimation: scrollTween, start: "left 90%", end: "left 50%", scrub: 0.5 } });
+    });
+  }
+
+  // -- service cards ---------------------------------------------------------------------------
+  drawIn(".services .draw path", ".services");
+  const cards = gsap.utils.toArray(".card");
+  const rot = [4, -5, 5];
+  if (cards.length && innerWidth > 1180) {
+    gsap.set(cards, { rotation: (i) => rot[i], transform: "" });
+    cards.forEach((card, index) => {
+      card.addEventListener("mouseenter", () => {
+        const hoverGap = 120, clusterGap = 150, cardWidth = 320;
+        const hoveredLeft = card.offsetLeft;
+        gsap.to(card, { x: 0, y: 50 - card.offsetTop, rotation: 0, scale: 1.08, duration: 0.9, ease: "elastic.out(1, 0.5)", overwrite: true });
+        const right = cards.map((c, i) => ({ c, i })).filter((o) => o.i > index);
+        const left = cards.map((c, i) => ({ c, i })).filter((o) => o.i < index).reverse();
+        right.forEach((o, k) => {
+          const tx = Math.max(hoveredLeft + cardWidth + hoverGap + k * clusterGap - o.c.offsetLeft, 10);
+          gsap.to(o.c, { x: tx, y: tx * Math.tan(rot[o.i] * Math.PI / 180), rotation: rot[o.i], scale: 1, duration: 1, ease: "elastic.out(1, 0.5)", overwrite: true });
+        });
+        left.forEach((o, k) => {
+          const tx = Math.min(hoveredLeft - hoverGap - cardWidth - k * clusterGap - o.c.offsetLeft, -10);
+          gsap.to(o.c, { x: tx, y: tx * Math.tan(rot[o.i] * Math.PI / 180), rotation: rot[o.i], scale: 1, duration: 1, ease: "elastic.out(1, 0.5)", overwrite: true });
+        });
+      });
+      card.addEventListener("mouseleave", () => {
+        cards.forEach((c, i) => gsap.to(c, { x: 0, y: 0, scale: 1, rotation: rot[i], duration: 1, ease: "elastic.out(1, 0.5)", overwrite: true, zIndex: i + 1, delay: 0.08 }));
+      });
+    });
+  } else if (cards.length && isPhone) {
+    // stacked cards that slide up one over another while the deck is pinned
+    const wrap = document.querySelector(".cards-wrapper");
+    const per = innerHeight * 0.8, navH = 60, mrot = [-6, 4, -8];
+    cards.forEach((card, i) => gsap.set(card, { position: "absolute", left: "50%", top: 0, xPercent: -50, y: i === 0 ? 0 : innerHeight * 1.1, rotation: mrot[i], zIndex: i + 1 }));
+    gsap.set(wrap, { height: innerHeight * 0.7 + per * (cards.length - 1) });
+    ScrollTrigger.create({ trigger: wrap, start: `top ${navH}px`, end: `+=${per * (cards.length - 1)}`, pin: true, pinSpacing: true });
+    cards.forEach((card, i) => {
+      if (!i) return;
+      gsap.fromTo(card, { y: innerHeight * 1.1 }, { y: 0, ease: "power3.out",
+        scrollTrigger: { trigger: wrap, start: `top+=${(i - 1) * per} ${navH}px`, end: `top+=${i * per} ${navH}px`, scrub: 0.4 } });
+    });
+  }
+
+  // -- inertia fling (motion cards + labels) ----------------------------------------------------
+  const fling = (el, mult, rmult) => {
+    let lastX = 0, lastY = 0, sx = 0, sy = 0;
+    const r0 = gsap.getProperty(el, "rotation"), x0 = gsap.getProperty(el, "x"), y0 = gsap.getProperty(el, "y");
+    el.addEventListener("mouseenter", (e) => { sx = sy = 0; lastX = e.clientX; lastY = e.clientY; });
+    el.addEventListener("mousemove", (e) => { sx = e.clientX - lastX; sy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; });
+    el.addEventListener("mouseleave", () => {
+      if (!window.InertiaPlugin) return;
+      gsap.to(el, { inertia: { x: { velocity: sx * mult, end: x0 }, y: { velocity: sy * mult, end: y0 }, rotation: { velocity: sx * rmult, end: r0 } } });
     });
   };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  onScroll();
-
-  // -- scroll-in -------------------------------------------------------------------------------
-  const groups = [
-    ".block h2", ".block .sub", ".make-card", ".size", ".step", ".sfaq-list details",
-    ".cta h2", ".cta p", ".cta .hero-cta",
-  ];
-  const els = [];
-  groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, k) => {
-    el.classList.add("rv");
-    el.style.setProperty("--d", (k % 6) * 90 + "ms");
-    els.push(el);
-  }));
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((list) => list.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    els.forEach((el) => io.observe(el));
-  } else els.forEach((el) => el.classList.add("in"));
-
-  // -- spotlight cards -------------------------------------------------------------------------
-  const grid = document.querySelector(".make-grid");
-  if (grid) {
-    const make = [...grid.querySelectorAll(".make-card")];
-    const aim = (x, y) => make.forEach((c) => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", x - r.left + "px");
-      c.style.setProperty("--my", y - r.top + "px");
-    });
-    grid.addEventListener("pointermove", (e) => aim(e.clientX, e.clientY));
-    grid.addEventListener("pointerenter", () => grid.classList.add("lit"));
-    grid.addEventListener("pointerleave", () => grid.classList.remove("lit"));
-    // touch: light up where the finger lands, then fade
-    let off = 0;
-    grid.addEventListener("touchstart", (e) => {
-      const t = e.touches[0]; aim(t.clientX, t.clientY);
-      grid.classList.add("lit"); clearTimeout(off);
-      off = setTimeout(() => grid.classList.remove("lit"), 900);
-    }, { passive: true });
-  }
-
-  // -- magnetic buttons ------------------------------------------------------------------------
-  let fine = false;
-  try { fine = matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) {}
   if (fine) {
-    document.querySelectorAll(".ads-hero .pill, .cta .pill").forEach((b) => {
-      b.classList.add("mag");
-      b.addEventListener("pointermove", (e) => {
-        const r = b.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-        b.style.transform = `translate(${dx * 0.28}px, ${dy * 0.38}px)`;
-      });
-      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
-    });
+    document.querySelectorAll(".m-card").forEach((el) => fling(el, 20, 1.5));
+    document.querySelectorAll(".label").forEach((el) => fling(el, 25, 2));
   }
-})();
+  const mtl = gsap.timeline({ scrollTrigger: { trigger: ".motion", start: "top 70%", toggleActions: "play none none reverse" } });
+  const mLine = document.querySelector(".motion .draw path");
+  if (mLine) { const l = mLine.getTotalLength(); gsap.set(mLine, { strokeDasharray: l, strokeDashoffset: l }); mtl.to(mLine, { strokeDashoffset: 0, duration: 1.5, ease: "power2.out" }, 0.2); }
+  mtl.from(".labels-m .label", { scale: 0, opacity: 0, rotation: -30, duration: 1.7, ease: "elastic.out(1, 0.4)", stagger: 0.15 }, 0.3);
+  mtl.from(".m-card", { y: 80, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.12 }, 0);
 
-// "How it works" stepper: one step open at a time. On wide screens it moves on by itself
-// every ~4.7s while in view, with a progress line under the open step (as on stripe.com/atlas).
-(() => {
-  "use strict";
-  const steps = [...document.querySelectorAll(".stepper .step")];
-  if (!steps.length) return;
-  let reduce = false, wide = () => false;
-  try {
-    reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const mq = matchMedia("(min-width: 940px)"); wide = () => mq.matches;
-  } catch (e) {}
-  const DUR = 4700;
-  let cur = 0, t0 = 0, seen = false, raf = 0;
-  const show = (i) => {
-    cur = i; t0 = performance.now();
-    steps.forEach((s, k) => {
-      s.open = k === i;
-      s.classList.toggle("on", k === i && !reduce && wide());
-      s.querySelector(".step-bar span").style.setProperty("--p", 0);
+  // -- double marquee heading ------------------------------------------------------------------
+  const dmLine = document.querySelector(".draw-dm");
+  if (dmLine) {
+    gsap.set(dmLine.querySelector("path"), { strokeDashoffset: 0 });
+    gsap.set(dmLine, { scaleX: 0, opacity: 0, transformOrigin: "left" });
+    gsap.timeline({ scrollTrigger: { trigger: ".dm", start: "top 70%", toggleActions: "play none none reverse" } })
+      .to(dmLine, { scaleX: 1, opacity: 1, duration: 1, ease: "power2.out" })
+      .from(".blob-dm", { scale: 0.5, opacity: 0, duration: 1.2, ease: "elastic.out(1, 0.6)" }, 0);
+  }
+
+  // -- footer: letters pop up, then get pushed by fast swipes -----------------------------------
+  const big = gsap.utils.toArray(".foot-big .letter");
+  const rots = [12, -10, 8, -12, 10, -8];
+  gsap.set(big, { scale: 0, opacity: 0, transformOrigin: "center bottom", rotation: (i) => rots[i % rots.length] });
+  gsap.to(big, { scale: 1, opacity: 1, rotation: (i) => rots[i % rots.length] * 0.3, duration: 0.7, ease: "back.out(1.7)", stagger: 0.12,
+    scrollTrigger: { trigger: ".foot-big", start: "top 95%", toggleActions: "play none none reverse" } });
+  if (fine) {
+    const R = 180, STRENGTH = 4, MAX = 55, MIN_SPEED = 3;
+    let px = 0, py = 0;
+    const clamp = (v) => Math.max(-MAX, Math.min(MAX, v));
+    document.addEventListener("mousemove", (e) => {
+      const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
+      const speed = Math.hypot(dx, dy);
+      if (speed <= MIN_SPEED) return;
+      big.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        const on = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (on || dist >= R * 2) return;
+        const f = 1 - dist / (R * 2), base = rots[i % rots.length] * 0.3;
+        const pxv = clamp(dx * STRENGTH * f), pyv = clamp(dy * STRENGTH * f);
+        gsap.killTweensOf(el, "x,y,rotation");
+        gsap.to(el, { x: pxv, y: pyv, rotation: base + pxv * 0.25, duration: 0.18, ease: "power3.out" });
+        gsap.to(el, { x: 0, y: 0, rotation: base, duration: 1.1, ease: "elastic.out(1, 0.35)", delay: 0.18 });
+      });
     });
-  };
-  steps.forEach((s, k) => s.querySelector("summary").addEventListener("click", (e) => {
-    e.preventDefault();
-    if (s.open && !wide()) { s.open = false; return; }
-    show(k);
-  }));
-  const tick = (now) => {
-    raf = requestAnimationFrame(tick);
-    if (!seen || reduce || !wide()) { t0 = now; return; }
-    const p = Math.min(1, (now - t0) / DUR);
-    steps[cur].querySelector(".step-bar span").style.setProperty("--p", p);
-    if (p >= 1) show((cur + 1) % steps.length);
-  };
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((l) => l.forEach((e) => { seen = e.isIntersecting; }), { threshold: 0.4 })
-      .observe(steps[0].parentElement);
-  } else seen = true;
-  show(0);
-  raf = requestAnimationFrame(tick);
+    // wiggle on hover
+    document.querySelectorAll(".f-big, .f-mail, .nav-wa, .nav-btn").forEach((el) => {
+      let tw;
+      el.addEventListener("mouseenter", () => { tw = gsap.to(el, { rotation: el.matches(".nav-wa") ? 5 : 1, duration: 0.17, repeat: -1, yoyo: true, ease: "steps(1)" }); });
+      el.addEventListener("mouseleave", () => { if (tw) { tw.kill(); gsap.to(el, { rotation: 0, duration: 0.3, ease: "power2.out" }); } });
+    });
+
+    // -- cursor bubble -------------------------------------------------------------------------
+    const bubble = document.querySelector(".cursor-bubble");
+    if (bubble) {
+      const xTo = gsap.quickTo(bubble, "x", { duration: 0.5, ease: "power3" });
+      const yTo = gsap.quickTo(bubble, "y", { duration: 0.5, ease: "power3" });
+      let on = false;
+      gsap.set(bubble, { rotation: -30 });
+      addEventListener("mousemove", (e) => { xTo(e.clientX + 13); yTo(e.clientY - 43); });
+      const hide = () => { on = false; gsap.killTweensOf(bubble, "opacity,scale,rotation"); gsap.to(bubble, { opacity: 1, scale: 0, rotation: -30, duration: 0.3, ease: "sine.inOut" }); };
+      document.addEventListener("mouseover", (e) => {
+        const found = e.target.closest("a");
+        if (found && !on) {
+          on = true;
+          bubble.textContent = found.matches(".brand") ? "to home" : "click";
+          gsap.killTweensOf(bubble, "opacity,scale,rotation");
+          gsap.to(bubble, { opacity: 1, scale: 1, rotation: 0, duration: 1.7, delay: 0.1, ease: "elastic.out(1, 0.4)" });
+        } else if (!found && on) hide();
+      });
+      document.addEventListener("mouseleave", () => { if (on) hide(); });
+    }
+  }
+
+  addEventListener("load", () => ScrollTrigger.refresh());
 })();
