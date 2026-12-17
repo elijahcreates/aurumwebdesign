@@ -316,3 +316,7 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* footer link to the other page (Ads & videos / Websites) */
 .foot-link { color: var(--ink); font-weight: 600; font-family: var(--display); }
 .foot-link:hover { color: #533afd; }
+
+/* Scroll-lit sentence: words go from Jitter's pale grey to ink as you scroll past (lit.js, from jitter.video) */
+.lit .w { color: #d7d7db; transition: color 0.25s; }
+.lit .w.on { color: var(--ink-2); }
