@@ -320,3 +320,34 @@ h2 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 500; le
 /* Scroll-lit sentence: words go from Jitter's pale grey to ink as you scroll past (lit.js, from jitter.video) */
 .lit .w { color: #d7d7db; transition: color 0.25s; }
 .lit .w.on { color: var(--ink-2); }
+
+/* Ads & videos slide-in card (adpop.js), in the Ads page's colours and fonts */
+.adpop { position: fixed; left: 24px; bottom: 24px; z-index: 1001; width: 340px; overflow: hidden; padding: 22px 22px 20px; border-radius: 24px; border-bottom-left-radius: 4px;
+  background: #f0ebe6; color: #1a1a1a; font-family: "DM Sans", sans-serif; box-shadow: 0 24px 60px rgba(26, 26, 26, 0.25);
+  translate: 0 calc(100% + 40px); rotate: -4deg; transition: translate 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.adpop.in { translate: 0 0; rotate: 0deg; }
+.adpop > *:not(.adpop-blob):not(.adpop-x) { position: relative; z-index: 1; }
+.adpop-x { z-index: 2; }
+.adpop-blob { position: absolute; z-index: 0; width: 230px; height: 200px; right: -60px; top: -50px; rotate: -8deg; background: #82a0ff; opacity: 0.9;
+  border-radius: 58% 42% 63% 37% / 46% 55% 45% 54%; }
+.adpop-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: #fff; color: #1a1a1a; }
+.adpop-x svg { width: 16px; height: 16px; }
+.adpop-badge { display: inline-block; padding: 6px 12px 4px; border-radius: 999px; border-bottom-left-radius: 0; background: #1a1a1a; color: #fff; font-size: 0.85rem; }
+.adpop-title { margin: 14px 0 8px; font-family: "Epilogue", sans-serif; font-size: 2.3rem; font-weight: 800; letter-spacing: -1.6px; line-height: 0.95; color: #000; }
+.adpop-it { font-family: "Times New Roman", Times, serif; font-style: italic; font-weight: 400; }
+.adpop-text { margin: 0 0 12px; font-size: 0.98rem; line-height: 1.4; }
+.adpop-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.adpop-tags span { padding: 4px 10px 2px; border-radius: 9999px; border-bottom-left-radius: 0; font-size: 0.85rem; }
+.t-pink { background: #efbbd8; } .t-green { background: #dcec9d; } .t-blue { background: #82a0ff; }
+.adpop-btn { display: flex; justify-content: center; padding: 13px 20px 10px; border-radius: 999px; border-bottom-left-radius: 2px; background: #1a1a1a; color: #fff;
+  font-family: "Epilogue", sans-serif; font-size: 1.1rem; font-weight: 800; letter-spacing: -0.5px; }
+.adpop-btn:hover { background: #f5693c; color: #1a1a1a; }
+@media (max-width: 480px) {
+  .adpop { left: 12px; right: 86px; bottom: 14px; width: auto; padding: 18px 16px 16px; }
+  .adpop-title { margin: 10px 0 12px; font-size: 1.7rem; letter-spacing: -1.1px; }
+  .adpop-text, .adpop-tags { display: none; }
+  .adpop-badge { font-size: 0.78rem; }
+  .adpop-btn { padding: 11px 16px 8px; font-size: 1rem; }
+  .adpop-blob { width: 170px; height: 150px; right: -50px; top: -40px; }
+}
+@media (prefers-reduced-motion: reduce) { .adpop { transition: none; } }
