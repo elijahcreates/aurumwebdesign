@@ -20,5 +20,5 @@
     setTimeout(() => card.remove(), 600);
   };
   card.querySelector(".adpop-x").addEventListener("click", close);
-  setTimeout(() => card.classList.add("in"), 4200);
+  setTimeout(() => card.classList.add("in"), 3200);
 })();
