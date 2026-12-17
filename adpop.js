@@ -1,11 +1,8 @@
 // Ads & videos card: slides in on the home page a few seconds after the loading screen, styled like the
 // Ads page (truus.co look: cream card, blue blob, Epilogue + italic serif, pill labels, elastic pop).
-// Closing it keeps it closed for the rest of the visit.
+// It shows every time the home page opens; closing it hides it.
 (() => {
   "use strict";
-  let closed = false;
-  try { closed = sessionStorage.getItem("adpop") === "x"; } catch (e) {}
-  if (closed) return;
   const card = document.createElement("aside");
   card.className = "adpop";
   card.setAttribute("aria-label", "Ads and videos");
@@ -20,10 +17,8 @@
   document.body.appendChild(card);
   const close = () => {
     card.classList.remove("in");
-    try { sessionStorage.setItem("adpop", "x"); } catch (e) {}
     setTimeout(() => card.remove(), 600);
   };
   card.querySelector(".adpop-x").addEventListener("click", close);
-  card.querySelector(".adpop-btn").addEventListener("click", () => { try { sessionStorage.setItem("adpop", "x"); } catch (e) {} });
   setTimeout(() => card.classList.add("in"), 4200);
 })();
