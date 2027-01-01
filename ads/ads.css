@@ -107,6 +107,10 @@ img, svg { display: block; }
 .m-1 { width: 15vw; max-width: 230px; aspect-ratio: 9 / 16; background: var(--maroon); transform: rotate(-6deg); margin-right: -2vw; z-index: 1; }
 .m-2 { width: 18vw; max-width: 270px; aspect-ratio: 4 / 5; background: var(--darkblue); transform: rotate(6deg); margin-right: -2vw; top: 3rem; z-index: 2; }
 .m-3 { width: 17vw; max-width: 250px; aspect-ratio: 1; background: var(--green); transform: rotate(-4deg); z-index: 3; }
+.work { padding: 40px 60px 110px; text-align: center; }
+.work-ad { width: min(360px, 78vw); margin: 0 auto; }
+.work-ad img { display: block; width: 100%; height: auto; border-radius: 0.375rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15); rotate: -3deg; }
+.work-ad figcaption { margin-top: 32px; }
 .motion-text { max-width: 550px; margin: 0 auto; font-family: "DM Sans", sans-serif; font-size: 1.3rem; line-height: 1.7; letter-spacing: -0.2px; }
 
 /* ── double marquee ── */
@@ -196,6 +200,7 @@ img, svg { display: block; }
   .cards-wrapper { height: auto; }
   .card { width: 82vw; max-width: 340px; min-height: 420px; height: auto; left: 50%; top: 0; }
   .motion { padding: 80px 20px 60px; }
+  .work { padding: 20px 20px 80px; }
   .motion-title { font-size: 3rem; letter-spacing: -2px; }
   .motion-sub { font-size: 3.2rem; top: -4px; }
   .draw-wide { margin-top: -14px; }
